@@ -21,3 +21,15 @@ html{scroll-behavior:smooth;scroll-padding-top:88px}body{background:#fffdfa;colo
 @media(max-width:650px){.product-detail-card{grid-template-columns:1fr;gap:15px;padding:18px}.product-detail-image,.product-detail-image img{min-height:210px;max-height:280px}.product-detail-copy h3{font-size:21px;margin:7px 0}.product-detail-price{margin:10px 0}}
 
 .old-price{color:#8e8582;text-decoration:line-through;font-size:.88em;margin-inline-end:6px}.sale-price{color:#b65f67;font-weight:700}.admin-item{gap:12px}.admin-product-actions{display:flex;gap:6px;flex-wrap:wrap}.admin-product-actions button{font-size:.82rem;padding:8px 10px}
+
+/* Scheduled campaign banner and product offer badge */
+.campaign-banner{position:relative;z-index:7;display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap;padding:11px 16px;background:linear-gradient(100deg,#765b57,#a77d73,#765b57);background-size:200% 100%;color:#fff;font-size:13px;font-weight:700;animation:campaign-shimmer 7s ease-in-out infinite, campaign-enter .45s ease-out both;text-align:center}
+.campaign-banner[hidden]{display:none}
+.campaign-banner a{color:#fff;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+@keyframes campaign-shimmer{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes campaign-enter{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+.product-art{position:relative}
+.special-offer-badge{position:absolute;z-index:2;top:9px;inset-inline-start:9px;padding:6px 10px;border-radius:20px;background:#a95760;color:#fff;font-size:10px;font-weight:700;box-shadow:0 3px 10px #00000018}
+.promo-check{display:flex!important;flex-direction:row!important;align-items:center;gap:9px;font-size:13px!important}
+.promo-check input{width:17px;height:17px;accent-color:#765b57}
+@media(max-width:650px){.campaign-banner{gap:7px;padding:9px 12px;font-size:11px}.special-offer-badge{top:7px;inset-inline-start:7px;padding:5px 8px;font-size:9px}}

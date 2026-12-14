@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div class="campaign-banner" id="campaignBanner" hidden aria-live="polite"><span id="campaignBannerText"></span><a href="#products" id="campaignBannerLink">تسوقي الآن ←</a></div>
 <div class="topline">إطلاقنا الأول في عمّان · Launching first in Amman</div>
 <header class="header">
   <button class="icon-btn mobile-menu" id="menuBtn" aria-label="القائمة">☰</button>
@@ -54,6 +55,8 @@
  <label>قيمة الخصم<input id="promoValue" type="number" min="0.01" step="0.01" required placeholder="10"></label>
  <label>بداية العرض (اختياري)<input id="promoStart" type="datetime-local"></label>
  <label>نهاية العرض (اختياري)<input id="promoEnd" type="datetime-local"></label>
+ <label class="promo-check"><input id="promoShowBadge" type="checkbox" checked> إظهار شارة «عرض خاص» على المنتجات المشمولة</label>
+ <label class="promo-check"><input id="promoShowBanner" type="checkbox"> إظهار العرض كشريط متحرك أعلى المتجر</label>
  <button class="primary full" type="submit">إضافة العرض</button></form>
  <div id="adminPromotions"></div>
  <h4>المنتجات الحالية</h4><div id="adminProducts"></div><h4>طلبات العملاء</h4><div id="adminOrders"></div><h4>إعدادات التشغيل</h4><form id="settingsForm" class="admin-form"><label>رقم واتساب المتجر مع رمز الدولة<input id="storeWhatsapp" type="tel" placeholder="9627XXXXXXXX"></label><label>رسوم التوصيل (د.أ)<input id="deliveryFee" type="number" min="0" step="0.01" placeholder="اتركه فارغاً لتحديده عند التأكيد"></label><button class="outline full" type="submit">حفظ الإعدادات</button></form>
