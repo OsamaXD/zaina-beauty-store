@@ -24,7 +24,7 @@ async function loadProducts(){
 function syncCartPrices(){ cart=cart.map(c=>{const p=products.find(x=>x.id===c.id);return p?{...c,name:p.name,price:p.price,stock:p.stock}:c;}).filter(c=>products.some(p=>p.id===c.id)); saveCart(); }
 function renderProducts(){
   const list=products.filter(p=>p.active&&(filter==='all'||p.cat===filter)&&p.stock>0);
-  $('#productGrid').innerHTML=list.length?list.map(p=>`<article class="product"><div class="product-art">${p.image?`<img src="${esc(p.image)}" alt="${esc(p.name)}">`:'✿'}</div><small>${catLabel(p.cat)}${p.subcategory?` · ${esc(p.subcategory)}`:''}</small><h3>${esc(p.name)}</h3><div class="price">${money(p.price)}</div><button class="add" data-add="${p.id}">${lang==='en'?'Add to cart +':'أضف إلى السلة +'}</button></article>`).join(''):`<div class="empty-products"><div style="font-size:30px;margin-bottom:10px">✿</div><b>${products.length?(lang==='en'?'No products in this category':'لا توجد منتجات متاحة في هذا القسم'):(lang==='en'?'Coming soon':'قريباً نضيف منتجاتنا')}</b><p>${lang==='en'?'Products will appear here once added in the ZAINA BEAUTY admin panel.':'ستظهر المنتجات هنا بعد إضافتها من لوحة إدارة ZAINA BEAUTY.'}</p></div>`;
+  $('#productGrid').innerHTML=list.length?list.map(p=>`<article class="product product-clickable" data-view="${p.id}" tabindex="0" role="button" aria-label="${esc(p.name)}"><div class="product-art">${p.image?`<img src="${esc(p.image)}" alt="${esc(p.name)}">`:'✿'}</div><small>${catLabel(p.cat)}${p.subcategory?` · ${esc(p.subcategory)}`:''}</small><h3>${esc(p.name)}</h3><div class="price">${money(p.price)}</div><button class="add" data-add="${p.id}">${lang==='en'?'Add to cart +':'أضف إلى السلة +'}</button><span class="product-view-hint">${lang==='en'?'View details':'عرض التفاصيل'}</span></article>`).join(''):`<div class="empty-products"><div style="font-size:30px;margin-bottom:10px">✿</div><b>${products.length?(lang==='en'?'No products in this category':'لا توجد منتجات متاحة في هذا القسم'):(lang==='en'?'Coming soon':'قريباً نضيف منتجاتنا')}</b><p>${lang==='en'?'Products will appear here once added in the ZAINA BEAUTY admin panel.':'ستظهر المنتجات هنا بعد إضافتها من لوحة إدارة ZAINA BEAUTY.'}</p></div>`;
 }
 function renderCart(){
   const count=cart.reduce((a,x)=>a+x.qty,0), total=cart.reduce((a,x)=>a+x.price*x.qty,0);
@@ -37,7 +37,7 @@ function renderAdmin(){
   $('#storeWhatsapp').value=settings.whatsapp||''; $('#deliveryFee').value=settings.deliveryFee??'';
 }
 function openDrawer(id){$('#overlay').classList.add('show');$(id).classList.add('open')}
-function closeAll(){$('#overlay').classList.remove('show');$$('.drawer').forEach(x=>x.classList.remove('open'));$('#checkoutModal').classList.remove('show')}
+function closeAll(){$('#overlay').classList.remove('show');$$('.drawer').forEach(x=>x.classList.remove('open'));$('#checkoutModal').classList.remove('show');$('#productDetailModal').classList.remove('show')}
 function showAdminState(session){
   adminSession=session; const logged=!!session;
   $('#adminLogin').hidden=logged; $('#adminLogout').hidden=!logged; $('#adminWorkspace').hidden=!logged;
@@ -60,7 +60,11 @@ async function loadAdminData(){
 }
 async function openAdmin(){openDrawer('#adminDrawer');const {data:{session}}=await supabase.auth.getSession();if(session){showAdminState(session);await loadAdminData()}else showAdminState(null)}
 $('#cartBtn').onclick=()=>{renderCart();openDrawer('#cartDrawer')}; $('#mobileCartBtn')?.addEventListener('click',()=>{renderCart();openDrawer('#cartDrawer')}); $('#overlay').onclick=closeAll; $$('[data-close]').forEach(b=>b.onclick=closeAll);
-$('#productGrid').onclick=async e=>{const b=e.target.closest('[data-add]');if(!b)return;const p=products.find(x=>x.id===b.dataset.add);if(!p||p.stock<1)return;const line=cart.find(x=>x.id===p.id);if(line&&line.qty>=p.stock){alert('الكمية المطلوبة غير متوفرة');return}line?line.qty++:cart.push({...p,qty:1});saveCart();renderCart();b.textContent='تمت الإضافة ✓';setTimeout(()=>b.textContent='أضف إلى السلة +',900)};
+function addProductToCart(p,b){if(!p||p.stock<1)return;const line=cart.find(x=>x.id===p.id);if(line&&line.qty>=p.stock){alert(lang==='en'?'Requested quantity is unavailable':'الكمية المطلوبة غير متوفرة');return}line?line.qty++:cart.push({...p,qty:1});saveCart();renderCart();if(b){const old=b.textContent;b.textContent=lang==='en'?'Added ✓':'تمت الإضافة ✓';setTimeout(()=>b.textContent=old,900)}}
+function openProductDetails(p){if(!p)return;$('#detailImage').innerHTML=p.image?`<img src="${esc(p.image)}" alt="${esc(p.name)}">`:'✿';$('#detailCategory').textContent=catLabel(p.cat);$('#detailName').textContent=p.name||'';$('#detailSubcategory').textContent=p.subcategory||'';$('#detailPrice').textContent=money(p.price);$('#detailStock').textContent=lang==='en'?`${p.stock} available`:`المتوفر: ${p.stock}`;$('#detailAddBtn').textContent=lang==='en'?'Add to cart':'أضف إلى السلة';$('#detailAddBtn').dataset.add=p.id;$('#productDetailModal').classList.add('show')}
+$('#detailAddBtn').onclick=()=>{const p=products.find(x=>x.id===$('#detailAddBtn').dataset.add);addProductToCart(p);};
+$('#productGrid').onclick=e=>{const b=e.target.closest('[data-add]');if(b){e.stopPropagation();const p=products.find(x=>x.id===b.dataset.add);addProductToCart(p,b);return;}const card=e.target.closest('[data-view]');if(card)openProductDetails(products.find(x=>x.id===card.dataset.view));};
+$('#productGrid').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-view]')){e.preventDefault();openProductDetails(products.find(x=>x.id===e.target.dataset.view));}};
 $('#cartItems').onclick=e=>{const b=e.target.closest('[data-remove]');if(!b)return;cart=cart.filter(x=>x.id!==b.dataset.remove);saveCart();renderCart()};
 $('#filters').onclick=e=>{const b=e.target.closest('[data-filter]');if(!b)return;filter=b.dataset.filter;$$('#filters button').forEach(x=>x.classList.toggle('active',x===b));renderProducts()};
 $$('.category').forEach(b=>b.onclick=()=>{const target=$(`#filters button[data-filter="${b.dataset.cat}"]`);if(target)target.click();location.hash='products';$('#products').scrollIntoView({behavior:'smooth'});});
