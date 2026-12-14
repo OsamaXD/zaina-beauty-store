@@ -33,3 +33,16 @@ html{scroll-behavior:smooth;scroll-padding-top:88px}body{background:#fffdfa;colo
 .promo-check{display:flex!important;flex-direction:row!important;align-items:center;gap:9px;font-size:13px!important}
 .promo-check input{width:17px;height:17px;accent-color:#765b57}
 @media(max-width:650px){.campaign-banner{gap:7px;padding:9px 12px;font-size:11px}.special-offer-badge{top:7px;inset-inline-start:7px;padding:5px 8px;font-size:9px}}
+
+
+/* Promotion analytics dashboard */
+.promo-stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.promo-stat{background:#f8f0ec;border:1px solid #efdfd8;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:7px;min-width:0}
+.promo-stat small{color:#8d746d;font-size:11px;line-height:1.5}
+.promo-stat b{color:#654d47;font-size:20px;overflow-wrap:anywhere}
+.promo-stats-table-wrap{overflow-x:auto;border:1px solid #efdfd8;border-radius:10px;margin:10px 0 18px}
+.promo-stats-table{width:100%;border-collapse:collapse;min-width:470px;background:#fffdfa;font-size:12px}
+.promo-stats-table th,.promo-stats-table td{padding:11px 9px;text-align:right;border-bottom:1px solid #f0e6e1;white-space:nowrap}
+.promo-stats-table th{background:#f8f0ec;color:#765b57;font-weight:700}
+.promo-stats-table td{color:#66544e}
+@media(max-width:650px){.promo-stat-grid{grid-template-columns:1fr 1fr}.promo-stat:last-child{grid-column:1/-1}.promo-stat{padding:11px}.promo-stat b{font-size:18px}}

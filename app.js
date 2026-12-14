@@ -3,7 +3,7 @@ import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from './supabase-config.js';
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-let products = [], promotions = [], cart = JSON.parse(localStorage.getItem('nura_cart') || '[]'), orders = [], settings = { whatsapp: '', deliveryFee: null }, filter = 'all', lang = 'ar', adminSession = null;
+let products = [], promotions = [], promoRedemptions = [], cart = JSON.parse(localStorage.getItem('nura_cart') || '[]'), orders = [], settings = { whatsapp: '', deliveryFee: null }, filter = 'all', lang = 'ar', adminSession = null;
 const cats = { skincare:['العناية بالبشرة','Skincare'], haircare:['العناية بالشعر','Hair care'], supplements:['الفيتامينات والمكملات','Vitamins & supplements'], baby:['الأم والطفل','Mother & baby'], medical:['المستلزمات الطبية','Medical essentials'], personal:['النظافة الشخصية','Personal hygiene'], bodycare:['العناية بالجسم','Body care'], makeup:['المكياج والجمال','Makeup & beauty'], wellness:['الصحة والعافية','Wellness'] };
 const catLabel = key => (cats[key]||['',''])[lang==='en'?1:0];
 const statusMap = { new:'جديد', preparing:'قيد التجهيز', ready:'جاهز للتوصيل', out_for_delivery:'خرج للتوصيل', delivered:'تم التسليم', cancelled:'ملغي' };
@@ -42,6 +42,19 @@ function renderAdmin(){
   $('#storeWhatsapp').value=settings.whatsapp||''; $('#deliveryFee').value=settings.deliveryFee??'';
 }
 function refreshPromotionProductOptions(){const s=$('#promoProduct');if(!s)return;s.innerHTML=products.map(p=>`<option value="${p.id}">${esc(p.name_ar)} — ${esc(p.brand||'بدون شركة')}</option>`).join('')||'<option value="">لا توجد منتجات</option>'}
+function renderPromotionAnalytics(){
+  const summary=$('#adminPromotionStats'), table=$('#adminPromotionStatsTable');
+  if(!summary||!table)return;
+  const discountedOrders=orders.filter(o=>Number(o.discount_jod||0)>0);
+  const totalDiscount=orders.reduce((sum,o)=>sum+Number(o.discount_jod||0),0);
+  const trackedOrderIds=new Set(promoRedemptions.map(x=>x.order_id));
+  summary.innerHTML=`<div class="promo-stat-grid"><article class="promo-stat"><small>طلبات عليها خصم</small><b>${discountedOrders.length}</b></article><article class="promo-stat"><small>إجمالي الخصومات لكل الطلبات</small><b>${totalDiscount.toFixed(2)} د.أ</b></article><article class="promo-stat"><small>طلبات مسجلة ضمن إحصائيات العروض</small><b>${trackedOrderIds.size}</b></article></div><p class="admin-note">إجمالي الخصومات يشمل كل الطلبات المحفوظة. إحصائيات كل عرض بالتفصيل تبدأ من تاريخ تشغيل سجل الاستخدام الجديد.</p>`;
+  if(!promoRedemptions.length){table.innerHTML='<p class="admin-note">لا توجد استخدامات مسجلة بعد. ستظهر نتائج كل عرض هنا بعد تشغيل تحديث قاعدة البيانات واستلام طلبات جديدة عليها خصومات.</p>';return;}
+  const grouped=new Map();
+  for(const p of promotions){grouped.set(p.id,{title:p.title,type:p.promotion_type,orders:new Set(),discount:0,quantity:0});}
+  for(const row of promoRedemptions){const key=row.promotion_id||`deleted:${row.promotion_title}`;const current=grouped.get(key)||{title:row.promotion_title,type:row.promotion_type,orders:new Set(),discount:0,quantity:0};current.orders.add(row.order_id);current.discount+=Number(row.discount_jod||0);current.quantity+=Number(row.quantity||0);grouped.set(key,current);}
+  table.innerHTML=`<div class="promo-stats-table-wrap"><table class="promo-stats-table"><thead><tr><th>العرض</th><th>النوع</th><th>الطلبات</th><th>المنتجات</th><th>إجمالي الخصم</th></tr></thead><tbody>${[...grouped.values()].sort((a,b)=>b.discount-a.discount).map(x=>`<tr><td>${esc(x.title)}</td><td>${x.type==='brand'?'شركة':x.type==='product'?'منتج':'كوبون'}</td><td>${x.orders.size}</td><td>${x.quantity}</td><td>${x.discount.toFixed(2)} د.أ</td></tr>`).join('')}</tbody></table></div>`;
+}
 function renderPromotionList(){const el=$('#adminPromotions');if(!el)return;el.innerHTML=promotions.length?promotions.map(p=>{const schedule=!p.is_active?'متوقف':p.starts_at&&new Date(p.starts_at)>Date.now()?'مجدول':p.ends_at&&new Date(p.ends_at)<Date.now()?'منتهي':'نشط الآن';const target=p.promotion_type==='brand'?`الشركة: ${esc(p.target)}`:p.promotion_type==='product'?`منتج: ${esc(products.find(x=>x.id===p.target)?.name_ar||'منتج')}`:`الكود: ${esc(p.code)}`;const value=p.discount_type==='percent'?`${p.discount_value}%`:`${Number(p.discount_value).toFixed(2)} د.أ`;return `<div class="admin-item"><div class="admin-product-info"><b>${esc(p.title)} · ${value}</b><small>${target} · ${schedule}${p.show_badge?' · شارة عرض':''}${p.show_banner?' · شريط علوي':''}${p.starts_at?' · يبدأ '+new Date(p.starts_at).toLocaleString('ar-JO'):''}${p.ends_at?' · ينتهي '+new Date(p.ends_at).toLocaleString('ar-JO'):''}</small></div><div class="admin-product-actions"><button type="button" data-promo-toggle="${p.id}">${p.is_active?'إيقاف':'تفعيل'}</button><button type="button" data-promo-delete="${p.id}">حذف</button></div></div>`}).join(''):'<p class="empty">لا توجد عروض مضافة بعد</p>'}
 $('#promoType').onchange=()=>{const t=$('#promoType').value;$('#promoTargetLabel').hidden=t==='coupon';$('#promoProductLabel').hidden=t!=='product';$('#promoCodeLabel').hidden=t!=='coupon';$('#promoTargetLabel').querySelector('input').placeholder=t==='brand'?'اكتب اسم الشركة كما هو مسجل بالمنتجات':''};
 $('#promoDiscountType').onchange=()=>{$('#promoValue').max=$('#promoDiscountType').value==='percent'?'100':''};
@@ -57,18 +70,19 @@ function showAdminState(session){
 async function loadAdminData(){
   const {data:roleData,error:roleError}=await supabase.rpc('is_nura_admin');
   if(roleError||roleData!==true){ showAdminState(null); alert('هذا الحساب لا يملك صلاحية مدير ZAINA BEAUTY. يجب ضبط app_metadata.role = admin في Supabase.'); return; }
-  const [{data:os,error:oe},{data:items,error:ie},{data:ps,error:pe},{data:ss},{data:promoRows,error:promoError}] = await Promise.all([
+  const [{data:os,error:oe},{data:items,error:ie},{data:ps,error:pe},{data:ss},{data:promoRows,error:promoError},{data:redemptionRows,error:redemptionError}] = await Promise.all([
     supabase.from('orders').select('*').order('created_at',{ascending:false}),
     supabase.from('order_items').select('*'),
     supabase.from('products').select('id,name_ar,name_en,category,subcategory,brand,price_jod,image_url,stock,is_active').order('created_at',{ascending:false}),
     supabase.from('store_settings').select('key,value'),
-    supabase.from('promotions').select('*').order('created_at',{ascending:false})
+    supabase.from('promotions').select('*').order('created_at',{ascending:false}),
+    supabase.from('promotion_redemptions').select('*').order('created_at',{ascending:false})
   ]);
   if(oe||ie||pe){alert('تعذر تحميل بيانات الإدارة. راجع سياسات RLS ومخطط قاعدة البيانات.');console.error(oe,ie,pe);return;}
-  if(promoError){console.warn('تعذر تحميل العروض:',promoError.message)} promotions=promoRows||[]; orders=(os||[]).map(o=>({...o,items:(items||[]).filter(i=>i.order_id===o.id)}));
+  if(promoError){console.warn('تعذر تحميل العروض:',promoError.message)} if(redemptionError){console.warn('إحصائيات العروض غير مفعلة بعد:',redemptionError.message);promoRedemptions=[];}else{promoRedemptions=redemptionRows||[];} promotions=promoRows||[]; orders=(os||[]).map(o=>({...o,items:(items||[]).filter(i=>i.order_id===o.id)}));
   products=(ps||[]).map(productFromDb);
   const checkout=(ss||[]).find(x=>x.key==='checkout')?.value||{}; settings.deliveryFee=checkout.delivery_fee_confirmed?Number(checkout.delivery_fee_jod):null; settings.whatsapp=checkout.whatsapp||'';
-  renderAdmin(); renderProducts(); renderCart(); renderCampaignBanner(); renderPromotionList(); refreshPromotionProductOptions();
+  renderAdmin(); renderProducts(); renderCart(); renderCampaignBanner(); renderPromotionList(); renderPromotionAnalytics(); refreshPromotionProductOptions();
 }
 async function openAdmin(){openDrawer('#adminDrawer');const {data:{session}}=await supabase.auth.getSession();if(session){showAdminState(session);await loadAdminData()}else showAdminState(null)}
 $('#cartBtn').onclick=()=>{renderCart();openDrawer('#cartDrawer')}; $('#mobileCartBtn')?.addEventListener('click',()=>{renderCart();openDrawer('#cartDrawer')}); $('#overlay').onclick=closeAll; $$('[data-close]').forEach(b=>b.onclick=closeAll);
