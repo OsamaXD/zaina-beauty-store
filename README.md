@@ -1,4 +1,4 @@
-# NURA online shop — enhanced prototype
+# zaina-beauty online shop — enhanced prototype
 
 Arabic-first, responsive storefront prototype for the NURA launch in Amman.
 
