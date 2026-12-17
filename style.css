@@ -46,3 +46,61 @@ html{scroll-behavior:smooth;scroll-padding-top:88px}body{background:#fffdfa;colo
 .promo-stats-table th{background:#f8f0ec;color:#765b57;font-weight:700}
 .promo-stats-table td{color:#66544e}
 @media(max-width:650px){.promo-stat-grid{grid-template-columns:1fr 1fr}.promo-stat:last-child{grid-column:1/-1}.promo-stat{padding:11px}.promo-stat b{font-size:18px}}
+
+
+/* ZAINA BEAUTY full-screen admin + barcode workflow */
+.admin{width:100vw;max-width:none;left:0;right:0;top:0;bottom:0;height:100dvh;border:0;transform:translateX(-105%);background:#fbf8f6}
+.admin.open{transform:translateX(0)}
+.admin-topbar{position:sticky;top:0;z-index:3;min-height:82px;padding:14px clamp(16px,3vw,42px);background:#fffdfa;border-bottom:1px solid #eadfd9;box-shadow:0 5px 20px #765b570b}
+.admin-topbar h3{font-size:clamp(19px,2vw,26px);letter-spacing:.2px}.admin-top-actions{display:flex;align-items:center;gap:12px}.admin-top-actions .outline{margin:0}.admin-page-body{padding:clamp(14px,2.5vw,36px);overflow:auto;max-width:1600px;width:100%;margin:0 auto}.admin-login-note{margin:14px clamp(14px,2.5vw,36px)}
+#adminLogin{max-width:560px;margin:30px auto;padding:clamp(20px,3vw,36px);background:#fff;border:1px solid #eee2dc;border-radius:18px;box-shadow:0 12px 36px #765b570d}
+.admin-section{background:#fff;border:1px solid #eee4df;border-radius:18px;padding:clamp(16px,2.3vw,30px);margin:0 0 22px;box-shadow:0 8px 28px #765b5708;min-width:0}
+.admin-section-heading{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:20px}.admin-section-heading h2{font-size:clamp(20px,2.2vw,28px);color:#5e4844;margin:5px 0}.admin-section-heading p{margin:4px 0 0;color:#8b7771;line-height:1.7;font-size:14px}.admin-kicker{font:700 10px 'DM Sans',sans-serif;letter-spacing:1.8px;color:#b18d82}.scanner-symbol{font-size:42px;color:#a77e75;background:#f7eeea;border-radius:15px;padding:10px 20px}.scanner-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px}.scanner-row input{width:100%;min-height:58px;border:2px solid #dfc9c1;border-radius:12px;padding:12px 18px;font-size:20px;letter-spacing:1px;outline:none;background:#fff}.scanner-row input:focus{border-color:#8b6962;box-shadow:0 0 0 4px #8b69621a}.scanner-row button{min-width:170px;border-radius:12px}.barcode-feedback{margin-top:12px;padding:12px 15px;border-radius:10px;background:#f7f1ed;color:#806d66;font-size:14px;line-height:1.6}.barcode-feedback.success{background:#edf6ee;color:#356b43}.barcode-feedback.new{background:#eef3fb;color:#45618b}.barcode-feedback.error{background:#fff0ee;color:#a33f35}
+.product-admin-form{grid-template-columns:repeat(2,minmax(0,1fr));gap:17px 20px}.product-admin-form label{font-size:14px;font-weight:600;color:#685650}.product-admin-form input,.product-admin-form select,.product-admin-form textarea,.admin-form input,.admin-form select{min-height:48px;font-size:15px;padding:12px 14px}.product-admin-form button{min-height:50px}.product-admin-form button.full{grid-column:1/-1}.admin-search{width:min(420px,48%);min-height:44px;border:1px solid #e5d7d1;border-radius:10px;padding:10px 14px;background:#fff;font-size:14px}
+.admin-section h3{font-size:17px;color:#6c5550}.admin-item{align-items:center;padding:15px 4px;font-size:14px}.admin-product-info b{font-size:15px}.admin-product-info small{font-size:13px;line-height:1.7}.admin-product-actions button{font-size:13px;padding:9px 13px;border:1px solid #eadbd5;border-radius:9px;background:#fff}.admin-order-card{padding:18px;border-radius:13px;margin:13px 0}.admin-order-head b{font-size:15px}.admin-order-head small{font-size:13px}.admin-order-actions select{min-height:44px;font-size:14px}.admin-order-actions .outline{font-size:13px;padding:10px 14px}.admin-form{gap:15px}.admin-form label{font-size:14px}.admin-section .admin-note{font-size:13px}.admin-section #adminPromotions{margin-top:15px}.admin-section #settingsForm{max-width:760px;grid-template-columns:repeat(2,minmax(0,1fr))}.admin-section #settingsForm button{grid-column:1/-1}.admin-section #exportOrders{max-width:320px}
+@media(max-width:700px){.admin-topbar{min-height:68px;padding:11px 14px}.admin-topbar h3{font-size:17px}.admin-topbar small{font-size:10px}.admin-page-body{padding:12px 10px 28px}.admin-section{padding:15px 13px;border-radius:13px;margin-bottom:13px}.admin-section-heading{align-items:flex-start;gap:10px}.admin-section-heading p{font-size:12px}.scanner-symbol{font-size:28px;padding:8px 12px}.scanner-row{grid-template-columns:1fr}.scanner-row input{min-height:54px;font-size:17px}.scanner-row button{min-height:48px;width:100%}.product-admin-form{grid-template-columns:1fr;gap:13px}.product-admin-form button.full{grid-column:auto}.admin-search{width:100%;max-width:none}.admin-section .admin-section-heading:has(.admin-search){display:grid;grid-template-columns:1fr}.admin-section #settingsForm{grid-template-columns:1fr}.admin-section #settingsForm button{grid-column:auto}.admin-item{align-items:flex-start;flex-direction:column}.admin-product-actions{width:100%}.admin-product-actions button{flex:1}.admin-order-head{flex-direction:column}.admin-top-actions{gap:6px}.admin-top-actions .outline{font-size:11px;padding:8px}.admin-section #exportOrders{max-width:none}}
+
+
+/* ZAINA BEAUTY FIX: make the admin workspace a true full-screen page */
+.drawer.admin{
+  width:100vw !important;
+  max-width:none !important;
+  left:0 !important;
+  right:0 !important;
+  top:0 !important;
+  bottom:0 !important;
+  height:100dvh;
+  border-radius:0 !important;
+  box-shadow:none;
+  z-index:30;
+}
+.drawer.admin .admin-topbar{
+  position:sticky; top:0; z-index:2; flex:0 0 auto;
+  padding:clamp(14px,2vw,26px) clamp(16px,3vw,42px);
+}
+.drawer.admin .admin-page-body{
+  width:100%; max-width:1680px; margin:0 auto;
+  padding:clamp(16px,2.5vw,40px);
+  overflow-y:auto; flex:1 1 auto;
+}
+.drawer.admin .admin-section{
+  width:100%; margin:0 0 22px; padding:clamp(18px,2vw,30px);
+}
+.drawer.admin .product-admin-form{
+  grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px;
+}
+.drawer.admin .admin-section-heading h2{font-size:clamp(20px,2vw,28px)}
+.drawer.admin .admin-form label{font-size:15px}
+.drawer.admin .admin-form input,.drawer.admin .admin-form select,.drawer.admin .admin-form textarea{
+  min-height:48px; font-size:16px; padding:12px 14px;
+}
+.drawer.admin .scanner-row input{min-height:60px;font-size:20px}
+.drawer.admin .scanner-row button{min-height:56px;font-size:16px}
+.drawer.admin .admin-item{padding:16px 18px}
+.drawer.admin .admin-product-actions button{min-height:42px;padding:9px 16px}
+@media(max-width:700px){
+  .drawer.admin .admin-page-body{padding:12px 10px 30px}
+  .drawer.admin .product-admin-form{grid-template-columns:1fr;gap:13px}
+  .drawer.admin .admin-section{padding:16px 13px;margin-bottom:13px}
+  .drawer.admin .admin-topbar{padding:12px 14px}
+}
