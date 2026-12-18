@@ -97,6 +97,59 @@ $$('.category').forEach(b=>b.onclick=()=>{const target=$(`#filters button[data-f
 function fillProductForm(p){$('#pEditId').value=p.id;$('#pName').value=p.name_ar||'';$('#pBarcode').value=p.barcode||'';$('#pCat').value=p.cat||'skincare';$('#pSubcategory').value=p.subcategory||'';$('#pBrand').value=p.brand||'';$('#pPrice').value=p.price;$('#pImage').value=p.image||'';$('#pStock').value=p.stock;$('#pDescriptionAr').value=p.description_ar||'';$('#pDescriptionEn').value=p.description_en||'';$('#pBenefitsAr').value=p.benefits_ar||'';$('#pBenefitsEn').value=p.benefits_en||'';$('#pIngredientsAr').value=p.ingredients_ar||'';$('#pIngredientsEn').value=p.ingredients_en||'';$('#pUsageAr').value=p.usage_ar||'';$('#pUsageEn').value=p.usage_en||'';$('#pWarningsAr').value=p.warnings_ar||'';$('#pWarningsEn').value=p.warnings_en||'';$('#pSkinTypeAr').value=p.skin_type_ar||'';$('#pSkinTypeEn').value=p.skin_type_en||'';$('#pSize').value=p.size||'';$('#pCountry').value=p.country||'';$('#pManufacturer').value=p.manufacturer||'';$('#productSubmit').textContent='حفظ التعديلات';$('#cancelProductEdit').hidden=false;}
 function resetProductForm(){ $('#productForm').reset(); $('#pEditId').value=''; $('#pBarcode').value=''; $('#pStock').value=0; $('#productSubmit').textContent='إضافة المنتج'; $('#cancelProductEdit').hidden=true; }
 $('#cancelProductEdit').onclick=resetProductForm;
+
+$('#aiAutofillBtn').onclick=async()=>{
+  if(!adminSession){alert('سجّل الدخول بحساب المدير أولاً.');return;}
+  const name=$('#pName').value.trim();
+  const barcode=$('#pBarcode').value.trim();
+  if(!name&&!barcode){alert('أدخل اسم المنتج أو امسح الباركود أولاً.');$('#pName').focus();return;}
+  const button=$('#aiAutofillBtn');
+  const status=$('#aiAutofillStatus');
+  const verification=$('#aiVerificationNote');
+  button.disabled=true;
+  button.textContent='جارٍ تجهيز التفاصيل...';
+  status.textContent='يتم إعداد معلومات المنتج بالعربية والإنجليزية. قد يستغرق ذلك عدة ثوانٍ.';
+  verification.hidden=true;
+  try{
+    const {data,error}=await supabase.functions.invoke('ai-product-autofill',{
+      body:{name,barcode,brand:$('#pBrand').value.trim(),size:$('#pSize').value.trim()}
+    });
+    if(error) throw error;
+    if(!data?.success||!data?.product) throw new Error(data?.error||'لم تصل بيانات المنتج من خدمة الذكاء الاصطناعي.');
+    const p=data.product;
+    const fields={
+      description_ar:'#pDescriptionAr',
+      description_en:'#pDescriptionEn',
+      benefits_ar:'#pBenefitsAr',
+      benefits_en:'#pBenefitsEn',
+      active_ingredients_ar:'#pIngredientsAr',
+      active_ingredients_en:'#pIngredientsEn',
+      usage_ar:'#pUsageAr',
+      usage_en:'#pUsageEn',
+      warnings_ar:'#pWarningsAr',
+      warnings_en:'#pWarningsEn',
+      skin_type_ar:'#pSkinTypeAr',
+      skin_type_en:'#pSkinTypeEn',
+      size_label:'#pSize',
+      country_of_origin:'#pCountry',
+      manufacturer:'#pManufacturer'
+    };
+    for(const [key,selector] of Object.entries(fields)){
+      if(typeof p[key]==='string'&&p[key].trim()) $(selector).value=p[key].trim();
+    }
+    const notes=[p.verification_note_ar,p.verification_note_en].filter(x=>typeof x==='string'&&x.trim());
+    verification.textContent=notes.length?notes.join('\n\n'):'يرجى مراجعة جميع المعلومات ومقارنتها بعبوة المنتج أو مصدر الشركة المصنّعة قبل الحفظ.';
+    verification.hidden=false;
+    status.textContent='تم تجهيز التفاصيل. راجع الحقول والملاحظات قبل حفظ المنتج.';
+  }catch(error){
+    console.error('AI Auto-Fill error:',error);
+    status.textContent='تعذر تجهيز التفاصيل: '+(error?.message||'حدث خطأ غير معروف');
+  }finally{
+    button.disabled=false;
+    button.textContent='✦ AI Auto-Fill';
+  }
+};
+
 function barcodeMessage(message,type='info'){const el=$('#barcodeFeedback');if(el){el.textContent=message;el.className='barcode-feedback '+type}}
 function startProductFromBarcode(code){const clean=String(code||'').trim();if(!clean){barcodeMessage('امسح باركوداً أولاً.','error');return}const found=products.find(p=>String(p.barcode||'').trim()===clean);if(found){fillProductForm(found);$('#pBarcode').value=found.barcode||clean;barcodeMessage(`تم العثور على المنتج: ${found.name_ar}. يمكنك تعديل السعر أو المخزون ثم حفظ التعديلات.`,'success');$('#productForm').scrollIntoView({behavior:'smooth',block:'start'});$('#pPrice').focus();}else{resetProductForm();$('#pBarcode').value=clean;barcodeMessage(`الباركود ${clean} غير مسجل. أدخل اسم المنتج وباقي بياناته لإضافته.`,'new');$('#productForm').scrollIntoView({behavior:'smooth',block:'start'});$('#pName').focus();}}
 $('#barcodeScanner').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();startProductFromBarcode($('#barcodeScanner').value);$('#barcodeScanner').select();}});
