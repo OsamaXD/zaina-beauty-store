@@ -3,6 +3,8 @@
 begin;
 
 alter table public.products
+  add column if not exists description_ar text,
+  add column if not exists description_en text,
   add column if not exists benefits_ar text,
   add column if not exists benefits_en text,
   add column if not exists active_ingredients_ar text,
@@ -17,5 +19,4 @@ alter table public.products
   add column if not exists country_of_origin text,
   add column if not exists manufacturer text;
 
--- description_ar and description_en already exist in the original products schema.
 commit;
