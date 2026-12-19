@@ -8,6 +8,19 @@
 <link rel="stylesheet" href="editorial.css?v=5-brand-hero">
 <link rel="icon" type="image/png" sizes="192x192" href="assets/zaina-icon.png">
 <link rel="apple-touch-icon" href="assets/zaina-icon.png">
+<style>
+#about{display:block;padding-block:clamp(36px,6vw,76px)}
+#about .about-content{max-width:850px;margin-inline:auto}
+#about h2{margin-block-end:20px}
+#about p{font-size:clamp(14px,1.25vw,16px);line-height:1.95;margin:0 0 16px}
+#about .about-lead{font-size:clamp(20px,2.6vw,30px);line-height:1.6;color:var(--ink);font-weight:600;margin-block-end:24px}
+#about .about-values{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,4vw,48px);border-block:1px solid var(--rule);padding-block:24px;margin-block:28px}
+#about .about-values h3{font-size:20px;color:var(--ink);margin:0 0 10px}
+#about .about-values p{margin:0}
+#about .about-closing{color:var(--accent);font-weight:600;margin-block:24px}
+#about .outline{display:inline-block}
+@media(max-width:650px){#about .about-values{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
 <div class="campaign-banner" id="campaignBanner" hidden aria-live="polite"><span id="campaignBannerText"></span><a href="#products" id="campaignBannerLink">تسوقي الآن ←</a></div>
@@ -41,7 +54,22 @@
 <div class="section-head catalog-heading"><h2 data-ar="المجموعة" data-en="The collection">المجموعة</h2><span id="productCount" aria-live="polite"></span></div>
 <div class="catalog-tools"><label class="catalog-search"><span class="search-icon" aria-hidden="true"></span><input id="catalogSearch" type="search" placeholder="ابحثي عن منتج أو ماركة" aria-label="بحث عن منتج"></label><select id="catalogSort" aria-label="ترتيب المنتجات"><option value="new" data-ar="الأحدث" data-en="Newest">الأحدث</option><option value="low" data-ar="السعر: الأقل أولاً" data-en="Price: low to high">السعر: الأقل أولاً</option><option value="high" data-ar="السعر: الأعلى أولاً" data-en="Price: high to low">السعر: الأعلى أولاً</option></select></div>
 <div class="filters" id="filters"><button class="active" data-filter="all" data-ar="الكل" data-en="All" type="button">الكل</button><button class="" data-filter="skincare" data-ar="البشرة" data-en="Skincare" type="button">البشرة</button><button class="" data-filter="haircare" data-ar="الشعر" data-en="Hair" type="button">الشعر</button><button class="" data-filter="bodycare" data-ar="الجسم" data-en="Body" type="button">الجسم</button><button class="" data-filter="makeup" data-ar="المكياج" data-en="Makeup" type="button">المكياج</button><button class="" data-filter="supplements" data-ar="المكملات" data-en="Supplements" type="button">المكملات</button><button class="" data-filter="personal" data-ar="النظافة الشخصية" data-en="Personal hygiene" type="button">النظافة الشخصية</button><button class="" data-filter="baby" data-ar="الأم والطفل" data-en="Mother & baby" type="button">الأم والطفل</button><button class="" data-filter="medical" data-ar="طبي" data-en="Medical" type="button">طبي</button><button class="" data-filter="sexualcare" data-ar="العناية الجنسية" data-en="Sexual Care" type="button">العناية الجنسية</button><button class="" data-filter="oralcare" data-ar="العناية بالأسنان والفم" data-en="Oral Care" type="button">العناية بالأسنان والفم</button><button class="" data-filter="shaving" data-ar="الحلاقة وإزالة الشعر" data-en="Shaving &amp; Hair Removal" type="button">الحلاقة وإزالة الشعر</button><button class="" data-filter="wellness" data-ar="الصحة" data-en="Wellness" type="button">الصحة</button></div><button class="text-btn" id="allProducts" data-ar="مسح التصفية" data-en="Clear filters" type="button" hidden>مسح التصفية</button><div class="product-grid" id="productGrid"><p class="empty-products" role="status">جارٍ تحميل المنتجات…</p></div></section>
-<section class="newsletter" id="about"><div><h2 data-ar="ZAINA BEAUTY" data-en="ZAINA BEAUTY">ZAINA BEAUTY</h2><p data-ar="وجهتك للعناية والجمال والصحة في الأردن." data-en="Your destination for beauty, care and wellness in Jordan.">وجهتك للعناية والجمال والصحة في الأردن.</p></div><a href="#categories" class="outline" data-ar="تصفحي الأقسام ←" data-en="Browse categories →">تصفحي الأقسام ←</a></section>
+<section class="newsletter" id="about" aria-labelledby="about-title">
+ <div class="about-content">
+  <h2 id="about-title" data-ar="من نحن" data-en="About Us">من نحن</h2>
+  <p class="about-lead" data-ar="لأن العناية بنفسك ليست رفاهية، بل أسلوب حياة تستحقه." data-en="Because self-care is not a luxury — it's a lifestyle you deserve.">لأن العناية بنفسك ليست رفاهية، بل أسلوب حياة تستحقه.</p>
+  <p data-ar="نؤمن بأن الجمال الحقيقي يبدأ بالعناية، وأن لكل شخص الحق في الحصول على منتجات تجمع بين الجودة والفعالية والتميز." data-en="We believe that true beauty begins with care, and that everyone deserves products that combine quality, effectiveness, and excellence.">نؤمن بأن الجمال الحقيقي يبدأ بالعناية، وأن لكل شخص الحق في الحصول على منتجات تجمع بين الجودة والفعالية والتميز.</p>
+  <p data-ar="نسعى لنكون وجهتك المفضلة في عالم الجمال والصحة والعناية الشخصية، من خلال تقديم مجموعة مختارة بعناية من المنتجات التي تلبي احتياجاتك اليومية وتواكب أحدث الابتكارات في عالم العناية." data-en="Our ambition is to become your trusted destination for beauty, wellness, and personal care, offering a carefully curated selection of products designed to meet your everyday needs and embrace the latest innovations.">نسعى لنكون وجهتك المفضلة في عالم الجمال والصحة والعناية الشخصية، من خلال تقديم مجموعة مختارة بعناية من المنتجات التي تلبي احتياجاتك اليومية وتواكب أحدث الابتكارات في عالم العناية.</p>
+  <p data-ar="نهتم بأدق التفاصيل، بدءاً من اختيار المنتجات وصولاً إلى تجربة تسوق سهلة ومريحة، واضعين ثقتك ورضاك في مقدمة أولوياتنا." data-en="From thoughtful product selection to a seamless shopping experience, we place your trust and satisfaction at the heart of everything we do.">نهتم بأدق التفاصيل، بدءاً من اختيار المنتجات وصولاً إلى تجربة تسوق سهلة ومريحة، واضعين ثقتك ورضاك في مقدمة أولوياتنا.</p>
+  <div class="about-values">
+   <div><h3 data-ar="رؤيتنا" data-en="Our Vision">رؤيتنا</h3><p data-ar="أن نرتقي بمفهوم التسوق الإلكتروني، ونقدم تجربة استثنائية تجمع بين الجودة والمصداقية والأسعار المناسبة." data-en="To elevate online shopping through an exceptional experience built on quality, credibility, and accessible prices.">أن نرتقي بمفهوم التسوق الإلكتروني، ونقدم تجربة استثنائية تجمع بين الجودة والمصداقية والأسعار المناسبة.</p></div>
+   <div><h3 data-ar="رسالتنا" data-en="Our Mission">رسالتنا</h3><p data-ar="أن نجعل العناية بالصحة والجمال أكثر سهولة، وأن نساعدك على اختيار ما يناسب احتياجاتك بكل ثقة." data-en="To make beauty and wellness more accessible and empower you to choose what suits your needs with confidence.">أن نجعل العناية بالصحة والجمال أكثر سهولة، وأن نساعدك على اختيار ما يناسب احتياجاتك بكل ثقة.</p></div>
+  </div>
+  <p data-ar="نحن لا نقدم لك مجرد منتجات، بل نسعى لنكون جزءاً من روتينك اليومي ورحلتك نحو حياة أكثر صحة وجمالاً وثقة." data-en="We offer more than just products. We strive to be part of your daily routine and your journey toward a healthier, more beautiful, and confident life.">نحن لا نقدم لك مجرد منتجات، بل نسعى لنكون جزءاً من روتينك اليومي ورحلتك نحو حياة أكثر صحة وجمالاً وثقة.</p>
+  <p class="about-closing" data-ar="جمالك يستحق الأفضل، وعنايتك تبدأ من هنا." data-en="You deserve the best. Your self-care journey starts here.">جمالك يستحق الأفضل، وعنايتك تبدأ من هنا.</p>
+  <a href="#categories" class="outline" data-ar="تصفحي الأقسام ←" data-en="Browse categories →">تصفحي الأقسام ←</a>
+ </div>
+</section>
 </main>
 <nav class="mobile-bottom-nav" aria-label="Quick navigation"><a href="#home">⌂<span data-ar="الرئيسية" data-en="Home">الرئيسية</span></a><a href="#categories">▦<span data-ar="الأقسام" data-en="Categories">الأقسام</span></a><a href="#products">◇<span data-ar="المتجر" data-en="Shop">المتجر</span></a><button type="button" id="mobileCartBtn">♧<span data-ar="السلة" data-en="Bag">السلة</span></button></nav>
 <footer><a class="brand footer-brand" href="#home"><img class="brand-logo brand-logo-stacked" src="assets/zaina-logo-footer.webp" width="400" height="312" alt="ZAINA BEAUTY"></a><div>© 2026 ZAINA BEAUTY</div><a href="#about" data-ar="من نحن" data-en="About us">من نحن</a></footer>
