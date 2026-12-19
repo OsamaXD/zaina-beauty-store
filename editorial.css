@@ -102,3 +102,10 @@ body.detail-open{overflow:hidden}
  .product-detail-information{grid-template-columns:1fr;border:0}.detail-info-block{padding:26px 20px;border-inline-end:0}.detail-info-block h4{font-size:23px;margin-bottom:12px}.detail-info-block p{font-size:14px}.detail-related{padding:30px 16px 42px}.detail-related h2{font-size:24px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.product-art img{transition:none}.campaign-banner{animation:none}}
+
+/* Store identity: responsive logo artwork derived from the supplied brand mark. */
+.brand .brand-logo{display:block;width:clamp(150px,16vw,210px);height:auto;max-width:100%;object-fit:contain}
+.brand.footer-brand .brand-logo-stacked{width:110px;height:auto}
+.detail-topbar .brand .brand-logo{width:176px}
+@media(max-width:900px){.editorial-header .brand .brand-logo{width:164px}}
+@media(max-width:650px){.editorial-header .brand .brand-logo{width:146px}.detail-topbar .brand .brand-logo{width:128px}.brand.footer-brand .brand-logo-stacked{width:85px}}
