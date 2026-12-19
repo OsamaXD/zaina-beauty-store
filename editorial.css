@@ -109,3 +109,21 @@ body.detail-open{overflow:hidden}
 .detail-topbar .brand .brand-logo{width:176px}
 @media(max-width:900px){.editorial-header .brand .brand-logo{width:164px}}
 @media(max-width:650px){.editorial-header .brand .brand-logo{width:146px}.detail-topbar .brand .brand-logo{width:128px}.brand.footer-brand .brand-logo-stacked{width:85px}}
+
+/* Brand campaign panel — exact supplied logo, no product photography. */
+.hero-art.hero-brand{
+  display:grid;place-items:center;isolation:isolate;
+  background:radial-gradient(ellipse at 22% 12%,#fffaf0 0,transparent 66%),linear-gradient(145deg,#f0e8d9 0%,#dfcfb7 100%);
+}
+.hero-art.hero-brand::before{
+  content:"";position:absolute;inset:clamp(14px,2.2vw,30px);
+  border:1px solid rgba(117,86,52,.22);pointer-events:none;z-index:0;
+}
+.hero-art.hero-brand img{
+  position:relative;inset:auto;width:clamp(170px,50%,390px);height:auto;
+  max-width:calc(100% - 70px);max-height:76%;aspect-ratio:auto;object-fit:contain;z-index:1;
+}
+@media(max-width:650px){
+  .hero-art.hero-brand{aspect-ratio:1.72}
+  .hero-art.hero-brand img{width:clamp(140px,48%,280px);max-height:75%;max-width:calc(100% - 55px)}
+}
