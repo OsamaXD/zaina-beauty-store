@@ -108,3 +108,77 @@ html{scroll-behavior:smooth;scroll-padding-top:88px}body{background:#fffdfa;colo
 
 /* AI product details workflow */
 .ai-autofill-panel{grid-column:1/-1;padding:16px;border:1px solid #eadbd5;border-radius:13px;background:#fbf6f3}.ai-autofill-panel button{max-width:420px;margin:0 auto}.ai-autofill-status{margin:10px 0 0;color:#806d66;font-size:13px;line-height:1.8}.ai-autofill-status.ai-ready{color:#356b43}.product-detail-fields{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 16px;padding:18px;border:1px solid #eee4df;border-radius:13px;background:#fffdfa}.product-detail-fields h3{grid-column:1/-1;margin:0;color:#674f4a}.product-detail-fields label{display:flex;flex-direction:column;gap:6px}.product-detail-fields textarea{width:100%;min-height:75px;border:1px solid #eadbd5;border-radius:9px;padding:10px 12px;font:inherit;resize:vertical}.product-detail-fields input{width:100%;border:1px solid #eadbd5;border-radius:9px;padding:10px 12px;font:inherit}.product-detail-information{display:grid;gap:12px;margin:18px 0}.detail-info-block{padding:12px 14px;background:#fbf6f3;border:1px solid #f0e5e0;border-radius:11px}.detail-info-block h4{margin:0 0 6px;color:#765b57;font-size:13px}.detail-info-block p{margin:0;color:#594b47;font-size:13px;line-height:1.85;white-space:normal}.detail-meta{display:inline-block}.product-detail-card{max-height:92vh;overflow-y:auto;align-items:start}.product-detail-copy{min-width:0}@media(max-width:700px){.product-detail-fields{grid-template-columns:1fr;padding:13px}.product-detail-fields h3{grid-column:auto}.ai-autofill-panel{padding:12px}.product-detail-card{overflow-y:auto}}
+
+
+/* ZAINA BEAUTY — editorial luxury polish (storefront only) */
+:root{
+  --zaina-espresso:#594541;
+  --zaina-mocha:#765b57;
+  --zaina-rose:#c49b91;
+  --zaina-champagne:#c5a77e;
+  --zaina-paper:#fffdfa;
+}
+body{background:var(--zaina-paper)}
+.topline{font-weight:600}
+.header{box-shadow:0 5px 24px #5d40370a}
+.brand span{font-weight:700}
+.header nav a{position:relative;padding-block:8px;transition:color .2s}
+.header nav a:after{content:"";position:absolute;inset-inline:50% 50%;bottom:0;height:1px;background:var(--zaina-champagne);transition:inset .2s}
+.header nav a:hover:after{inset-inline:0}
+.hero{position:relative;isolation:isolate}
+.hero:before{content:"";position:absolute;z-index:-1;width:34vw;height:34vw;max-width:470px;max-height:470px;min-width:240px;min-height:240px;border:1px solid #c49b9130;border-radius:50%;inset-inline-start:-9%;top:-35%;pointer-events:none}
+.hero-copy{position:relative;z-index:1}
+.hero .eyebrow{display:flex;align-items:center;gap:10px}
+.hero .eyebrow:before{content:"";width:25px;height:1px;background:var(--zaina-champagne)}
+.hero-art{isolation:isolate}
+.hero-art:after{content:"";position:absolute;z-index:-1;width:72%;height:72%;border:1px solid #b78e8330;border-radius:50%;left:14%;top:9%}
+.bottle,.jar{transition:transform .35s ease}
+.hero-art:hover .bottle-one{transform:translateY(-5px) rotate(-2deg)}
+.hero-art:hover .bottle-two{transform:translateY(-3px) rotate(2deg)}
+.hero-art:hover .jar{transform:translateY(-4px)}
+.benefits{border-top:1px solid #f1e8e3;border-bottom:1px solid #f1e8e3}
+.benefits div{white-space:nowrap}
+.section-head{gap:24px}
+.section-head>div{min-width:0}
+.section-head .eyebrow{display:flex;align-items:center;gap:9px}
+.section-head .eyebrow:before{content:"";width:20px;height:1px;background:var(--zaina-champagne)}
+.category{position:relative;isolation:isolate;overflow:hidden;text-align:start}
+.category:after{content:"";position:absolute;z-index:-1;width:105px;height:105px;border:1px solid #b68e8324;border-radius:50%;inset-inline-end:-32px;top:-38px;transition:transform .35s ease}
+.category:hover:after{transform:scale(1.22)}
+.category .cat-icon{display:grid;place-items:center;width:43px;height:43px;border-radius:50%;background:#fff9f6a8}
+.category b{line-height:1.5}
+.products-section{position:relative}
+.product{display:flex;flex-direction:column;min-width:0;transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
+.product:hover{transform:translateY(-4px);box-shadow:0 13px 28px #765b5718;border-color:#e4cfc7}
+.product-art{width:100%;position:relative;overflow:hidden}
+.product-art img{transition:transform .45s ease}
+.product:hover .product-art img{transform:scale(1.035)}
+.product h3{overflow-wrap:anywhere}
+.product .add{margin-top:auto;min-height:39px;transition:background .2s,color .2s,border-color .2s}
+.price{font-variant-numeric:tabular-nums}
+.newsletter{position:relative;overflow:hidden;border:1px solid #eadbd533}
+.newsletter:after{content:"";position:absolute;width:190px;height:190px;border:1px solid #b68e832e;border-radius:50%;inset-inline-end:12%;top:-105px}
+.newsletter>div:first-child{position:relative;z-index:1}
+.newsletter-mark{position:relative;z-index:1}
+button:focus-visible,a:focus-visible{outline:2px solid var(--zaina-champagne);outline-offset:3px}
+@media(max-width:900px){
+ .hero:before{inset-inline-start:-18%;top:-20%}
+ .section-head{gap:14px}
+}
+@media(max-width:650px){
+ .header{box-shadow:0 4px 18px #5d40370b}
+ .hero{overflow:hidden}
+ .hero:before{width:260px;height:260px;min-width:0;min-height:0;inset-inline-start:-115px;top:-80px}
+ .hero-art:after{width:75%;height:80%;left:12%;top:3%}
+ .benefits{border-top:1px solid #f1e8e3}
+ .category{min-height:125px}
+ .category .cat-icon{width:37px;height:37px;font-size:21px}
+ .product{padding:7px}
+ .product-art{aspect-ratio:1/1; height:auto;min-height:0}
+ .product .add{min-height:38px}
+ .newsletter:after{inset-inline-end:-35px;top:-120px}
+ .mobile-bottom-nav{padding-top:10px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
