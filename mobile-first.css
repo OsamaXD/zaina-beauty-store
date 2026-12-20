@@ -250,3 +250,18 @@ body.drawer-open{overflow:hidden}
 .product-title{background:transparent;border:0;padding:0;text-align:start;color:inherit;cursor:pointer;font:inherit;line-height:inherit;overflow-wrap:anywhere}
 .product-title:hover{text-decoration:underline;text-underline-offset:3px}
 @media(max-width:760px){#cartDrawer .cart-stepper button{min-width:40px;min-height:40px}}
+
+/* About: external stylesheet for strict Content Security Policy. */
+
+#about{display:block;padding-block:clamp(36px,6vw,76px)}
+#about .about-content{max-width:850px;margin-inline:auto}
+#about h2{margin-block-end:20px}
+#about p{font-size:clamp(14px,1.25vw,16px);line-height:1.95;margin:0 0 16px}
+#about .about-lead{font-size:clamp(20px,2.6vw,30px);line-height:1.6;color:var(--ink);font-weight:600;margin-block-end:24px}
+#about .about-values{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,4vw,48px);border-block:1px solid var(--rule);padding-block:24px;margin-block:28px}
+#about .about-values h3{font-size:20px;color:var(--ink);margin:0 0 10px}
+#about .about-values p{margin:0}
+#about .about-closing{color:var(--accent);font-weight:600;margin-block:24px}
+#about .outline{display:inline-block}
+@media(max-width:650px){#about .about-values{grid-template-columns:1fr}}
+
