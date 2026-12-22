@@ -291,3 +291,6 @@ body.drawer-open{overflow:hidden}
 .category[data-cat="throatcare"] .category-art{background:linear-gradient(145deg,#fff,#e2f0e4);border:1px solid #e2f0e4;}.category[data-cat="throatcare"] .category-fallback{color:#4c8059;}
 .category[data-cat="healthysnacks"] .category-art{background:linear-gradient(145deg,#fff,#f8ecd5);border:1px solid #f8ecd5;}.category[data-cat="healthysnacks"] .category-fallback{color:#9b702c;}
 .category[data-cat="wellness"] .category-art{background:linear-gradient(145deg,#fff,#e5efdf);border:1px solid #e5efdf;}.category[data-cat="wellness"] .category-fallback{color:#5c8050;}
+/* Full-bleed brand hero image */
+.app-hero .hero-secondary .hero-art.hero-brand{position:relative;overflow:hidden;background:#f4e7e4;padding:0;}
+.app-hero .hero-secondary .hero-art.hero-brand img{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;object-fit:cover;object-position:center;display:block;}
