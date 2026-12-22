@@ -265,3 +265,29 @@ body.drawer-open{overflow:hidden}
 #about .outline{display:inline-block}
 @media(max-width:650px){#about .about-values{grid-template-columns:1fr}}
 
+
+/* Zaina Beauty: permanent category emblems */
+.category .category-art{position:relative;display:grid;place-items:center;overflow:hidden;border-radius:24px;box-shadow:0 4px 12px #382d2310;transition:transform .2s ease,box-shadow .2s ease;}
+.category .category-art img{display:none!important;}
+.category .category-art::before{content:none!important;}
+.category .category-art .category-fallback{visibility:visible!important;width:52%;height:52%;stroke-width:1.65;stroke-linejoin:round;filter:drop-shadow(0 2px 2px #ffffff80);}
+.category:hover .category-art{transform:translateY(-3px);box-shadow:0 8px 18px #382d2320;}
+.category .category-label{font-weight:700;}
+.category[data-cat="skincare"] .category-art{background:linear-gradient(145deg,#fff,#f8e5e8);border:1px solid #f8e5e8;}.category[data-cat="skincare"] .category-fallback{color:#a34d68;}
+.category[data-cat="haircare"] .category-art{background:linear-gradient(145deg,#fff,#eee5f8);border:1px solid #eee5f8;}.category[data-cat="haircare"] .category-fallback{color:#7954a2;}
+.category[data-cat="bodycare"] .category-art{background:linear-gradient(145deg,#fff,#f8e9d9);border:1px solid #f8e9d9;}.category[data-cat="bodycare"] .category-fallback{color:#a76a35;}
+.category[data-cat="makeup"] .category-art{background:linear-gradient(145deg,#fff,#f9dfe9);border:1px solid #f9dfe9;}.category[data-cat="makeup"] .category-fallback{color:#b34c77;}
+.category[data-cat="supplements"] .category-art{background:linear-gradient(145deg,#fff,#e8efd9);border:1px solid #e8efd9;}.category[data-cat="supplements"] .category-fallback{color:#607c36;}
+.category[data-cat="personal"] .category-art{background:linear-gradient(145deg,#fff,#e0f0ee);border:1px solid #e0f0ee;}.category[data-cat="personal"] .category-fallback{color:#367e76;}
+.category[data-cat="baby"] .category-art{background:linear-gradient(145deg,#fff,#e6effb);border:1px solid #e6effb;}.category[data-cat="baby"] .category-fallback{color:#537bb1;}
+.category[data-cat="medical"] .category-art{background:linear-gradient(145deg,#fff,#e1edf7);border:1px solid #e1edf7;}.category[data-cat="medical"] .category-fallback{color:#426f9b;}
+.category[data-cat="sexualcare"] .category-art{background:linear-gradient(145deg,#fff,#f8e1e5);border:1px solid #f8e1e5;}.category[data-cat="sexualcare"] .category-fallback{color:#a94b61;}
+.category[data-cat="oralcare"] .category-art{background:linear-gradient(145deg,#fff,#dff2f2);border:1px solid #dff2f2;}.category[data-cat="oralcare"] .category-fallback{color:#327f88;}
+.category[data-cat="shaving"] .category-art{background:linear-gradient(145deg,#fff,#e9e8f5);border:1px solid #e9e8f5;}.category[data-cat="shaving"] .category-fallback{color:#69618f;}
+.category[data-cat="pestcontrol"] .category-art{background:linear-gradient(145deg,#fff,#f2ead8);border:1px solid #f2ead8;}.category[data-cat="pestcontrol"] .category-fallback{color:#8a6a32;}
+.category[data-cat="nailcare"] .category-art{background:linear-gradient(145deg,#fff,#f4e0ef);border:1px solid #f4e0ef;}.category[data-cat="nailcare"] .category-fallback{color:#a14e89;}
+.category[data-cat="lipcare"] .category-art{background:linear-gradient(145deg,#fff,#fbe0df);border:1px solid #fbe0df;}.category[data-cat="lipcare"] .category-fallback{color:#b34d58;}
+.category[data-cat="woundcare"] .category-art{background:linear-gradient(145deg,#fff,#f7e8da);border:1px solid #f7e8da;}.category[data-cat="woundcare"] .category-fallback{color:#a36a43;}
+.category[data-cat="throatcare"] .category-art{background:linear-gradient(145deg,#fff,#e2f0e4);border:1px solid #e2f0e4;}.category[data-cat="throatcare"] .category-fallback{color:#4c8059;}
+.category[data-cat="healthysnacks"] .category-art{background:linear-gradient(145deg,#fff,#f8ecd5);border:1px solid #f8ecd5;}.category[data-cat="healthysnacks"] .category-fallback{color:#9b702c;}
+.category[data-cat="wellness"] .category-art{background:linear-gradient(145deg,#fff,#e5efdf);border:1px solid #e5efdf;}.category[data-cat="wellness"] .category-fallback{color:#5c8050;}
