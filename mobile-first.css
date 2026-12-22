@@ -307,3 +307,6 @@ body.drawer-open{overflow:hidden}
 /* Keep the full brand mark visible inside the hero */
 .app-hero .hero-secondary .hero-art.hero-brand{background:linear-gradient(110deg,#f2e4e0,#f8eeeb);}
 .app-hero .hero-secondary .hero-art.hero-brand img{inset:5% 0;width:100%;height:90%;object-fit:contain;object-position:center;mix-blend-mode:multiply;}
+
+/* Remove legacy decorative outline from brand campaign */
+.app-hero .hero-art.hero-brand::before{content:none;display:none;border:0;}
