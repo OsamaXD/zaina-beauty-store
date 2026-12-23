@@ -28,3 +28,5 @@ fill.onclick = async()=>{
     alert(document.documentElement.lang==='en'?'Saved details unavailable. Enter them manually.':'تعذّر جلب البيانات المحفوظة. يمكنك إدخالها يدويًا.');
   } finally {fill.disabled = false;}
 };
+
+export {db as customerDb};
