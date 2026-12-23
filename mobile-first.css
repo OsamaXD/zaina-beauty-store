@@ -314,3 +314,15 @@ body.drawer-open{overflow:hidden}
 .detail-crumb span:empty,.detail-crumb span:empty+span:before,.detail-crumb:not(:has(span:not(:empty))){display:none}
 .app-hero .hero.pink-banner{display:block;min-height:0;background:transparent;border-radius:0;padding:0}
 .pink-banner img{display:block;width:100%;height:auto;object-fit:contain;object-position:center}
+
+.detail-topbar .detail-back{
+  justify-self:start;display:inline-flex;align-items:center;gap:4px;
+  max-width:100%;padding:0 8px;min-height:44px;border-radius:24px;
+  font-size:clamp(12px,1vw,14px);font-weight:400;color:#754957
+}
+.detail-back svg{flex:none}
+[dir=ltr] .detail-back svg{transform:scaleX(-1)}
+.detail-back:hover,.detail-back:active{background:#f6e9e5}
+.detail-back:focus:not(:focus-visible){outline:none}
+.detail-back:focus-visible{outline:1.5px solid #966374;outline-offset:-4px}
+@media(max-width:380px){.detail-topbar .detail-back{padding-inline:3px;gap:2px}}
