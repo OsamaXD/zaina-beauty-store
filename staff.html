@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>بوابة الموظفين | Zaina Beauty</title><link rel="stylesheet" href="accounts.css">
+<body data-role="staff"><main>
+<a class="logo" href="index.html">ZAINA BEAUTY</a>
+<h1>بوابة الموظفين</h1>
+<form id="login">
+<p>للموظفين المعتمدين فقط.</p>
+<label>البريد الإلكتروني<input id="email" type="email" dir="ltr" required autocomplete="username"></label>
+<label>كلمة المرور<input id="password" type="password" dir="ltr" required autocomplete="current-password"></label>
+<button>تسجيل الدخول</button>
+
+</form>
+<section hidden id="profile"><p id="identity" dir="auto"></p>
+<form id="details"><label>الاسم الكامل<input maxlength="100" required id="fullName" autocomplete="name"></label>
+
+<button>حفظ البيانات</button></form>
+<button class="light" id="logout">تسجيل الخروج</button></section>
+<p role="status" id="notice"></p>
+<a href="index.html">العودة للمتجر</a>
+</main><script type="module" src="accounts.js"></script></body></html>

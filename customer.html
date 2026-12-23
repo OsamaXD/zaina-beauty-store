@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>حساب العميل | Zaina Beauty</title><link rel="stylesheet" href="accounts.css">
+<body data-role="customer"><main>
+<a class="logo" href="index.html">ZAINA BEAUTY</a>
+<h1>حساب العميل</h1>
+<form id="login">
+<p>سجّل الدخول لتعديل بياناتك أو تابع التسوق كضيف.</p>
+<label>البريد الإلكتروني<input id="email" type="email" dir="ltr" required autocomplete="username"></label>
+<label>كلمة المرور<input id="password" type="password" dir="ltr" required autocomplete="current-password"></label>
+<button>تسجيل الدخول</button>
+<button class="light" value="register">إنشاء حساب عميل</button>
+</form>
+<section hidden id="profile"><p id="identity" dir="auto"></p>
+<form id="details"><label>الاسم الكامل<input maxlength="100" required id="fullName" autocomplete="name"></label>
+<label>رقم الهاتف<input type="tel" dir="ltr" id="phone" maxlength="24" autocomplete="tel"></label>
+<button>حفظ البيانات</button></form>
+<button class="light" id="logout">تسجيل الخروج</button></section>
+<p role="status" id="notice"></p>
+<a id="guest" href="index.html#products">المتابعة كضيف دون حساب</a><a hidden id="shop" href="index.html#products">متابعة التسوق</a>
+</main><script type="module" src="accounts.js"></script></body></html>
