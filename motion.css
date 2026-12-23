@@ -1,0 +1,15 @@
+@view-transition{navigation:auto}
+@media (prefers-reduced-motion:no-preference){
+ ::view-transition-old(root){animation:zb-out .14s ease-in both}
+ ::view-transition-new(root){animation:zb-in .24s ease-out both}
+ @keyframes zb-out{to{opacity:0}}
+ @keyframes zb-in{from{opacity:0;transform:translateY(5px)}}
+ @supports not (view-transition-name:root){
+  main{animation:zb-in .24s ease-out}
+ }
+ html:focus-within{scroll-behavior:smooth}
+}
+@media (prefers-reduced-motion:reduce){
+ ::view-transition-old(root),::view-transition-new(root){animation:none}
+ html,body{scroll-behavior:auto!important}
+}

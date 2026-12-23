@@ -1,3 +1,4 @@
+import {brandShelf,stockAlerts,companion} from './shopping.js?v=2'
 export function storePlus(ctx){
  const {customerDb,supabase,esc,tr,money,shownPrice,sellable,products,cart,orders,statusMap}=ctx
  const $=s=>document.querySelector(s),root=$('#discover'),extra=$('#extras'),panel=$('#reports')
@@ -15,7 +16,7 @@ export function storePlus(ctx){
  const stock=()=>products().filter(available)
  const btn=(action,text,value='')=>'<button type="button" data-act="'+action+'" data-key="'+esc(value)+'">'+text+'</button>'
  const name=p=>esc(p.name||p.name_ar)
- const items=a=>'<div class="rail">'+a.map(p=>'<button type="button" data-act="open" data-key="'+p.id+'">'+(p.image?'<img loading="lazy" alt="" src="'+esc(p.image)+'">':'')+'<span>'+name(p)+'</span><b dir="ltr">'+money(shownPrice(p))+'</b></button>').join('')+'</div>'
+ const items=a=>'<div class="rail">'+a.map(p=>'<button type="button" data-act="open" data-key="'+p.id+'">'+(p.image?'<img loading="lazy" alt="" src="'+esc(p.image)+'">':'<i class="blank-art">Zaina</i>')+'<span>'+name(p)+'</span><b dir="ltr">'+money(shownPrice(p))+'</b></button>').join('')+'</div>'
  const pack=(a,price)=>items(a)+btn('pack',tr('إضافة المجموعة للسلة','Add set to bag')+' · '+money(price??a.reduce((n,p)=>n+shownPrice(p),0)),a.map(p=>p.id).join(','))
  const history=()=>read('recent').map(lookup).filter(available)
  function collections(){
@@ -48,22 +49,21 @@ export function storePlus(ctx){
    el.hidden=!n||[...(home.orders||[]),...tracked].some(o=>o.status!=='cancelled')
    el.innerHTML='<small>'+tr('لأول طلب فقط · توصيل مجاني فوق 40 د.أ بعد الخصم','First order only · free delivery over 40 JOD after discounts')+'</small><progress max="4001" value="'+Math.min(n,4001)+'"></progress><small>'+(n>4000?tr('تُراجع الأهلية عند التأكيد','Eligibility checked at checkout'):tr('باقي ','Remaining ')+money((4001-n)/100))+'</small>'
  }
+ const shelf=brandShelf(root,esc,tr,()=>home.logos)
+ const alerts=stockAlerts(ctx,read,save)
  function discover(show){
+   alerts()
    root.hidden=!show
    if(!show)return
-   const brands=new Map()
-   for(const p of stock())if(p.brand.trim())brands.set(p.brand.trim().toLowerCase(),p.brand.trim())
-   const watched=read('watch'),back=watched.map(lookup).filter(available)
-   const missing=products().filter(p=>sellable(p)&&p.stock<=0)
    const r=home.rules||{},bundle=(r.bundle||[]).map(lookup)
    root.innerHTML='<div class="spot"><div><small>ZAINA BEAUTY</small><h2>'+tr('اكتشفي روتينك','Discover your routine')+'</h2></div>'+btn('quiz',tr('اختاري احتياجات بشرتك','Choose your skin needs'))+'</div><div id="routine"></div>'+
-    '<h3>'+tr('تسوّقي حسب الماركة','Shop by brand')+'</h3><div class="brands">'+Array.from(brands.values()).sort((a,b)=>a.localeCompare(b)).map(b=>btn('brand',home.logos?.[b.toLowerCase()]?'<img referrerpolicy="no-referrer" loading="lazy" src="'+esc(home.logos[b.toLowerCase()])+'" alt="'+esc(b)+'">':esc(b),b)).join('')+'</div>'+
+    '<div class="brand-heading"><h3>'+tr('تسوّقي حسب الماركة','Shop by brand')+'</h3>'+btn('expand',tr('عرض الكل','View all'))+'</div><div class="brands"></div>'+
     '<div id="collections">'+collections()+'</div>'+
     (bundle.length>1&&bundle.every(available)&&+r.bundle_pct?'<h3>'+tr('باقة بخصم ','Set discount ')+Number(r.bundle_pct)+'%</h3>'+pack(bundle,Math.min(bundle.reduce((n,p)=>n+shownPrice(p),0),bundle.reduce((n,p)=>n+p.price,0)*(1-r.bundle_pct/100))):'')+
     (r.earn&&r.redeem?'<p>'+tr('رصيد النقاط','Points')+' · '+Number(home.points||0)+' · '+r.earn+tr(' لكل دينار عند التسليم. استخدمي POINTS عند الدفع، كل ',' per JOD on delivery. Use POINTS at checkout, ')+r.redeem+tr(' نقطة بدينار',' points per JOD')+'</p>':'')+
     (Number(r.first_pct)?'<p>'+tr('خصم أول طلب ','First order discount ')+Number(r.first_pct)+'%</p>':'')+
-    tracking()+(back.length?'<h3>'+tr('توفّر من جديد','Back in stock')+'</h3>'+items(back)+btn('clear',tr('إخفاء التنبيه','Dismiss')):'')+
-    (missing.length?'<details><summary>'+tr('نبّهيني عند التوفّر داخل المتجر','In-store restock alerts')+'</summary><p>'+tr('يظهر التنبيه هنا عند زيارتك التالية من هذا الجهاز.','Alerts appear here on your next visit on this device.')+'</p>'+missing.map(p=>btn('watch',(watched.includes(p.id)?'✓ ':'')+name(p),p.id)).join('')+'</details>':'')
+    tracking()
+   shelf(stock())
  }
  function quiz(){
    $('#routine').innerHTML='<form><label>'+tr('كيف تشعر بشرتك بعد الغسل؟','How does your skin feel after washing?')+'<select name="skin">'+[tr('مشدودة أو جافة','Tight or dry'),tr('دهنية أو لامعة','Oily'),tr('مناطق جافة وأخرى دهنية','Combination'),tr('متوازنة','Balanced')].map((x,i)=>'<option value="'+i+'">'+x+'</option>').join('')+'</select></label><label>'+tr('هل تتحسّس بسهولة؟','Sensitive skin?')+'<select name="sensitive"><option value="">'+tr('لا','No')+'</option><option value="yes">'+tr('نعم','Yes')+'</option></select></label><button>'+tr('اعرضي روتيني','Show my routine')+'</button></form><div id="matches"></div>'
@@ -88,8 +88,12 @@ export function storePlus(ctx){
     case 'tab':tab=k;$('#collections').innerHTML=collections();break
     case 'open':ctx.open(lookup(k));break
     case 'sync':sync().then(()=>{const el=root.querySelector('details');if(el)el.open=true});break
-    case 'watch':{const a=read('watch');save('watch',a.includes(k)?a.filter(x=>x!==k):[...a,k]);b.textContent=(a.includes(k)?'':'✓ ')+lookup(k).name;break}
-    case 'clear':save('watch',read('watch').filter(id=>!available(lookup(id))));ctx.refresh();break
+    case 'expand':{
+     const open=root.querySelector('.brands').classList.toggle('expanded')
+     b.setAttribute('aria-expanded',String(open))
+     b.textContent=open?tr('عرض أقل','Show less'):tr('عرض الكل','View all')
+     break
+    }
     case 'pack':{
      const a=k.split(',').map(lookup)
      if(a.some(p=>!available(p)||(cart().find(x=>x.id===p.id)?.qty||0)>=Math.min(50,p.stock))||new Set([...cart().map(x=>x.id),...k.split(',')]).size>40)return alert(tr('راجعي الكميات في السلة','Check quantities in your bag'))
@@ -107,7 +111,7 @@ export function storePlus(ctx){
   current=p.id
   save('recent',[p.id,...read('recent').filter(id=>id!==p.id)].slice(0,8))
   if($('#collections'))$('#collections').innerHTML=collections()
-  const other=stock().find(x=>x.id!==p.id&&x.cat===p.cat&&x.subcategory&&x.subcategory!==p.subcategory&&x.brand===p.brand)||stock().find(x=>x.id!==p.id&&x.cat===p.cat&&x.subcategory&&x.subcategory!==p.subcategory)
+  const other=companion(p,stock(),cart())
   extra.innerHTML=(other?'<h3>'+tr('اشتري معاً','Shop together')+'</h3>'+pack([p,other]):'')+
    '<h3>'+tr('تقييمات المشترين','Buyer reviews')+'</h3><div id="ratings"></div>'+
    (session?'<details><summary>'+tr('قيّمي المنتج بعد استلامه','Review a delivered purchase')+'</summary><form><select aria-label="Stars" name="stars">'+[5,4,3,2,1].map(n=>'<option value="'+n+'">'+'★'.repeat(n)+'</option>').join('')+'</select><textarea required maxlength="500" name="body" placeholder="'+tr('تجربتك مع المنتج','Your experience')+'"></textarea><label>'+tr('صورة عامة اختيارية بدون معلومات شخصية','Optional public photo without personal information')+' (JPEG ≤ 90 KB)<input type="file" accept="image/jpeg" name="photo"></label><button>'+tr('إرسال للمراجعة','Submit for moderation')+'</button></form></details>':'<a href="customer.html">'+tr('سجلي الدخول للتقييم بعد الاستلام','Sign in to review delivered purchases')+'</a>')
@@ -195,5 +199,5 @@ export function storePlus(ctx){
    }
   }catch{if(ctx.admin()===admin)panel.textContent='تعذّر تحميل التقارير الإضافية'}
  }
- return {reports,details,discover,receipt,bag,shipping}
+ return {alerts,reports,details,discover,receipt,bag,shipping}
 }
