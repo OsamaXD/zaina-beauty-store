@@ -86,33 +86,41 @@ async function openTools(p,scroll=true){
     $('sales').append(btn);
   }
 }
-async function saveTool(write){
+async function saveTool(write,success='تم الحفظ'){
   if(!authorized||!chosen||$('tools').disabled)return;
   const state=chosen;
   $('tools').disabled=true;
+  $('toolStatus').textContent='جارٍ الحفظ…';
+  status('');
   try{
     const {error}=await write(state);
     if(error)throw error;
     if(!authorized||chosen!==state)return;
     await openTools(state.p,false);
-    if(authorized&&chosen?.p===state.p)$('toolStatus').textContent='تم الحفظ';
+    if(authorized&&chosen?.p===state.p)$('toolStatus').textContent=success;
   }catch(e){
-    if(state===chosen){$('tools').disabled=false;$('toolStatus').textContent='تعذر الحفظ. حدّث البيانات وحاول مجددًا. '+e.message;}
+    if(state===chosen){$('tools').disabled=false;$('toolStatus').textContent='تعذر تأكيد الحفظ. حدّث البيانات قبل المحاولة مجددًا. '+e.message;}
   }
 }
 $('dates').onsubmit=e=>{
   e.preventDefault();
   const expires_on=$('expiry').value;
-  saveTool(async({p})=>{
+  return saveTool(async({p})=>{
     const old=expiryOf(p);
     const table=db.from('product_expiry');
     const query=old?table.update({expires_on}).eq('product_id',p.id).eq('expires_on',old):table.insert({product_id:p.id,expires_on});
-    const result=await query.select('expires_on').single();
-    if(!result.error&&authorized&&products.includes(p)){
-      p.product_expiry={expires_on};render();
+    const result=await query.select('product_id,expires_on').single();
+    if(result.error)return result;
+    const saved=await db.from('product_expiry').select('product_id,expires_on').eq('product_id',p.id).single();
+    if(saved.error)return saved;
+    if(saved.data?.product_id!==p.id||saved.data?.expires_on!==expires_on){
+      throw new Error('التاريخ المسترجع لا يطابق التاريخ المطلوب.');
     }
-    return result;
-  });
+    if(authorized&&products.includes(p)){
+      p.product_expiry={expires_on:saved.data.expires_on};render();
+    }
+    return saved;
+  },'تم حفظ تاريخ الصلاحية والتحقق منه: '+expires_on);
 };
 function place(kind,fields){
   saveTool(({p,items})=>{

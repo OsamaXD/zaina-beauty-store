@@ -62,3 +62,36 @@ assert(root.innerHTML.includes('data-view="x"')&&!root.innerHTML.includes('javas
 c.renderShowcase(false)
 assert.equal(root.innerHTML,'')
 console.log('PASS banner target, unsafe URL exclusion, filtered view')
+
+async function verifyExpiryForm(){
+  for(const scenario of ['insert','update','missing','wrong date','wrong id','read failure','write failure']){
+    const p={id:'a'}
+    if(scenario==='update')p.product_expiry={expires_on:'2028-01-01'}
+    const fields={expiry:{value:'2030-01-01'},tools:{},toolStatus:{textContent:'تم الحفظ'},dates:{}}
+    let calls=0
+    const db={from(name){
+      assert.equal(name,'product_expiry')
+      const n=++calls
+      return {
+        insert(){assert.notEqual(scenario,'update');return this},
+        update(){assert.equal(scenario,'update');return this},
+        select(){return this},eq(k,v){if(k==='product_id')assert.equal(v,p.id);return this},
+        async single(){
+          assert(!fields.toolStatus.textContent.startsWith('تم'))
+          if(scenario===(n===1?'write failure':'read failure'))return {error:new Error('failed')}
+          if(n===2&&scenario==='missing')return {data:null}
+          return {data:{product_id:n===2&&scenario==='wrong id'?'b':'a',expires_on:n===2&&scenario==='wrong date'?'2029-12-31':fields.expiry.value}}
+        }
+      }
+    }}
+    const ctx={db,authorized:true,products:[p],chosen:{p},$:id=>fields[id],expiryOf:x=>x.product_expiry?.expires_on,status(){},render(){},openTools(){}}
+    vm.runInNewContext(inv.slice(inv.indexOf('async function saveTool'),inv.indexOf('function place(')),ctx)
+    await fields.dates.onsubmit({preventDefault(){}})
+    const success=['insert','update'].includes(scenario)
+    assert.equal(calls,scenario==='write failure'?1:2)
+    assert.equal(fields.toolStatus.textContent.startsWith('تم حفظ تاريخ'),success)
+    assert.equal(p.product_expiry?.expires_on===fields.expiry.value,success)
+  }
+  console.log('PASS independent read required for expiry confirmation (7 cases)')
+}
+verifyExpiryForm().catch(e=>{console.error(e);process.exitCode=1})
