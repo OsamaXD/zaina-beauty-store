@@ -1,15 +1,21 @@
-<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ZAINA BEAUTY | المخزون</title><link rel="stylesheet" href="./inventory.css"><main><header><h1>إدارة المخزون | ZAINA BEAUTY</h1><a href="./">العودة للمتجر</a><p id="status" role="status"></p></header><section id="login"><form id="auth"><input name="email" type="email" required placeholder="البريد الإلكتروني"><input name="password" type="password" required placeholder="كلمة المرور"><button>دخول المدير</button></form></section><section id="workspace" hidden><button id="logout">خروج</button><button id="refresh">تحديث</button>
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ZAINA BEAUTY | المخزون</title><link rel="stylesheet" href="./inventory.css?v=expiry2"><main><header><h1>إدارة المخزون | ZAINA BEAUTY</h1><a href="./">العودة للمتجر</a><p id="status" role="status"></p></header><section id="login"><form id="auth"><input name="email" type="email" required placeholder="البريد الإلكتروني"><input name="password" type="password" required placeholder="كلمة المرور"><button>دخول المدير</button></form></section><section id="workspace" hidden><button id="logout">خروج</button><button id="refresh">تحديث</button>
 <details id="controls">
 <summary>الصلاحية والمنتجات المميزة والبنرات والعروض السريعة</summary>
-<p>اختَر منتجاً من الصفوف أدناه. تاريخ الانتهاء يشمل آخر يوم بتوقيت عمّان. للدفعات المختلفة سجّل أقرب تاريخ انتهاء.</p>
+<label for="toolProduct">منتج واحد لإدارة الصلاحية والعروض</label>
+<select id="toolProduct"><option value="">اختر المنتج بالاسم أو الباركود</option></select>
+<p>أو اضغط «إدارة العرض والصلاحية» بجانب المنتج. مربعات التحديد للتعديل الجماعي فقط.</p>
 <strong id="chosen">لم يتم اختيار منتج</strong>
-<fieldset id="tools" disabled>
-<form id="dates"><label>صالح حتى <input type="date" id="expiry" required></label><button>حفظ الصلاحية</button></form>
+<fieldset id="tools" hidden disabled>
+<p>الصلاحية تشمل آخر يوم بتوقيت عمّان. للدفعات المختلفة سجّل أقرب تاريخ انتهاء.</p>
+<form id="dates"><label>صالح حتى <input type="date" id="expiry" required></label><button type="submit" id="saveExpiry">حفظ الصلاحية</button></form>
+<p id="expiryStatus" role="status"></p>
+<p id="toolStatus" role="status"></p>
+<fieldset id="offerTools" disabled>
 <button id="feature" type="button">تمييز</button>
 <form id="banner"><input id="headline" required maxlength="90" placeholder="عنوان البنر"><input type="url" id="picture" required pattern="https://.+" placeholder="https://…"><button>حفظ البنر</button><button type="button" id="unbanner">إزالة البنر</button></form>
 <form id="flash"><h3>عرض سريع للمنتج</h3><input id="saleTitle" required placeholder="عنوان العرض"><label>خصم % <input type="number" id="percent" required min="0.01" max="100" step=".01"></label><label>من <input type="datetime-local" id="since" required></label><label>حتى <input type="datetime-local" id="until" required></label><button>جدولة بتوقيت الجهاز</button></form>
 <div id="sales"></div>
 </fieldset>
-<p id="toolStatus" role="status"></p>
+</fieldset>
 </details>
-<input id="search" placeholder="الاسم أو الباركود"><select id="company"></select><select id="brand"></select><select id="filter"><option value="">كل المنتجات</option><option value="low">مخزون منخفض (≤5)</option><option value="zero">نفد المخزون</option><option value="hidden">مخفي</option><option value="expired">منتهي الصلاحية</option><option value="unknown">بلا تاريخ صلاحية</option></select><p id="count"></p><div id="rows"></div></section></main><script type="module" src="./inventory.js"></script></html>
+<input id="search" placeholder="الاسم أو الباركود"><select id="company"></select><select id="brand"></select><select id="filter"><option value="">كل المنتجات</option><option value="low">مخزون منخفض (≤5)</option><option value="zero">نفد المخزون</option><option value="hidden">مخفي</option><option value="expired">منتهي الصلاحية</option><option value="unknown">بلا تاريخ صلاحية</option></select><p id="count"></p><div id="rows"></div></section></main><script type="module" src="./inventory.js?v=expiry2"></script></html>

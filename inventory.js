@@ -18,18 +18,18 @@ async function fetchProducts(fields,apply){
   for(const row of legacy.data||[])row.expiryUnavailable=true;
   return legacy;
 }
-async function load(){if(!authorized)return;const all=[];for(let offset=0;;offset+=500){const {data,error}=await fetchProducts('id,name_ar,name_en,manufacturer,brand,barcode,stock,price_jod,is_active',query=>query.order('id').range(offset,offset+499));if(error){status(error.message);return;}all.push(...data);if(data.length<500)break;}if(!authorized)return;resetTools();products=all;options($('company'),[...new Set(all.map(p=>p.manufacturer).filter(Boolean))].sort(),'كل الشركات');brands();render();status('تم تحميل المخزون');}
+async function load(){if(!authorized)return;const all=[];for(let offset=0;;offset+=500){const {data,error}=await fetchProducts('id,name_ar,name_en,manufacturer,brand,barcode,stock,price_jod,is_active',query=>query.order('id').range(offset,offset+499));if(error){status(error.message);return;}all.push(...data);if(data.length<500)break;}if(!authorized)return;resetTools();products=all;fillToolProducts();options($('company'),[...new Set(all.map(p=>p.manufacturer).filter(Boolean))].sort(),'كل الشركات');brands();render();status('تم تحميل المخزون');}
 function render(){const q=$('search').value.trim().toLowerCase(),f=$('filter').value;const list=products.filter(p=>(!$('company').value||p.manufacturer===$('company').value)&&(!$('brand').value||p.brand===$('brand').value)&&(!q||[p.name_ar,p.name_en,p.barcode].some(v=>String(v||'').toLowerCase().includes(q)))&&(!f||f==='low'&&p.stock<=5||f==='zero'&&p.stock===0||f==='hidden'&&!p.is_active||f==='expired'&&expired(p)||f==='unknown'&&!expiryOf(p)));$('count').textContent=list.length+' منتج';$('rows').replaceChildren();for(const p of list.slice(0,200)){const row=document.createElement('article'),name=document.createElement('strong');name.textContent=p.name_ar;const meta=document.createElement('small');meta.textContent=[p.manufacturer,p.brand,p.barcode].filter(Boolean).join(' · ');name.append(meta);
 const date=document.createElement('small');
-date.textContent=p.expiryUnavailable?'يلزم تثبيت جدول الصلاحية':expiryOf(p)?(expired(p)?'منتهي الصلاحية · ':'صالح حتى ')+expiryOf(p):'الصلاحية غير مسجلة';
+date.textContent=p.expiryUnavailable?'اختر إدارة العرض والصلاحية للتحقق':expiryOf(p)?(expired(p)?'منتهي الصلاحية · ':'صالح حتى ')+expiryOf(p):'الصلاحية غير مسجلة';
 if(expired(p))date.className='expired';
 name.append(date);
 const manage=document.createElement('button');
 manage.textContent='إدارة العرض والصلاحية';
 manage.onclick=()=>openTools(p);const pick=document.createElement('input');pick.type='checkbox';pick.checked=selected.has(p.id);pick.setAttribute('aria-label','اختيار المنتج');pick.onchange=()=>{if(pick.checked)selected.add(p.id);else selected.delete(p.id);};row.append(pick,name);const stock=document.createElement('input');stock.type='number';stock.min=0;stock.step=1;stock.value=p.stock;stock.setAttribute('aria-label','الكمية');const price=document.createElement('input');price.type='number';price.min=0;price.step='.01';price.value=p.price_jod;price.setAttribute('aria-label','السعر');const save=document.createElement('button');save.textContent='حفظ';save.onclick=async()=>{if(!authorized||!stock.value||!price.value||!stock.checkValidity()||!price.checkValidity())return;const patch={};if(Number(stock.value)!==p.stock)patch.stock=Number(stock.value);if(Number(price.value)!==Number(p.price_jod))patch.price_jod=Number(price.value);if(!Object.keys(patch).length)return;save.disabled=true;const {data,error}=await db.from('products').update(patch).eq('id',p.id).eq('stock',p.stock).eq('price_jod',p.price_jod).select('id');save.disabled=false;if(error||!data?.length){status(error?.message||'تغير المنتج، يرجى تحديث المخزون');return;}Object.assign(p,patch);status('تم الحفظ');render();};row.append('الكمية',stock,'السعر د.أ',price,save,manage);$('rows').append(row);}if(list.length>200){const note=document.createElement('p');note.textContent='يتم عرض أول 200 منتج؛ استخدم البحث أو الفلاتر.';$('rows').append(note);}}
-async function check(){const {data,error}=await db.rpc('is_nura_admin');authorized=!error&&data===true;$('workspace').hidden=!authorized;$('login').hidden=authorized;if(authorized)await load();else{products=[];resetTools();selected.clear();$('rows').replaceChildren();status('يلزم تسجيل دخول المدير');}}
+async function check(){const {data,error}=await db.rpc('is_nura_admin');authorized=!error&&data===true;$('workspace').hidden=!authorized;$('login').hidden=authorized;if(authorized)await load();else{products=[];resetTools();fillToolProducts();selected.clear();$('rows').replaceChildren();status('يلزم تسجيل دخول المدير');}}
 $('auth').onsubmit=async e=>{e.preventDefault();const form=e.currentTarget;const {error}=await db.auth.signInWithPassword({email:form.email.value,password:form.password.value});form.password.value='';if(error){status(error.message);return;}await check();};
-$('logout').onclick=async()=>{await db.auth.signOut({scope:'local'});await check();};$('refresh').onclick=load;$('company').onchange=()=>{brands();render();};$('brand').onchange=render;$('filter').onchange=render;$('search').oninput=render;db.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){authorized=false;products=[];selected.clear();resetTools();$('rows').replaceChildren();$('workspace').hidden=true;$('login').hidden=false;}});check();
+$('logout').onclick=async()=>{await db.auth.signOut({scope:'local'});await check();};$('refresh').onclick=load;$('company').onchange=()=>{brands();render();};$('brand').onchange=render;$('filter').onchange=render;$('search').oninput=render;db.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){authorized=false;products=[];selected.clear();resetTools();fillToolProducts();$('rows').replaceChildren();$('workspace').hidden=true;$('login').hidden=false;}});check();
 const add=document.createElement('form');add.innerHTML='<h2>إدخال سريع</h2><input name="barcode" placeholder="الباركود" required><input name="name" placeholder="اسم المنتج" required><input name="manufacturer" placeholder="الشركة"><input name="brand" placeholder="البراند"><select name="category" required></select><input name="price" type="number" min="0" step=".01" placeholder="السعر" required><input name="stock" type="number" min="0" step="1" placeholder="الكمية" required><button>إضافة</button>';
 for(const c of ['skincare','haircare','supplements','baby','medical','personal','bodycare','makeup','wellness','sexualcare','oralcare','shaving','pestcontrol','healthysnacks','throatcare','woundcare','lipcare','nailcare'])add.elements.category.add(new Option(c,c));
 $('workspace').prepend(add);
@@ -42,27 +42,71 @@ bulk.onsubmit=async e=>{e.preventDefault();if(!authorized)return;const key=bulk.
 
 function resetTools(){
   chosen=null;
+  $('tools').hidden=true;
   $('tools').disabled=true;
+  $('offerTools').disabled=true;
+  $('toolProduct').value='';
+  $('expiryStatus').textContent='';
   $('chosen').textContent='لم يتم اختيار منتج';
   $('sales').replaceChildren();
   for(const id of ['dates','banner','flash'])$(id).reset();
   $('toolStatus').textContent='';
 }
+$('toolProduct').onchange=()=>{
+  const p=products.find(item=>item.id===$('toolProduct').value);
+  if(p)openTools(p,false);
+  else resetTools();
+};
+function fillToolProducts(){
+  $('toolProduct').replaceChildren(new Option('اختر المنتج بالاسم أو الباركود',''),
+    ...products.map(p=>new Option([p.name_ar,p.brand,p.barcode||p.id].filter(Boolean).join(' · '),p.id)));
+}
+async function readExpiry(state){
+  const {p}=state;
+  $('saveExpiry').disabled=true;
+  $('expiry').disabled=true;
+  $('expiryStatus').textContent='جارٍ قراءة الصلاحية…';
+  try{
+    const {data,error}=await db.from('product_expiry').select('expires_on').eq('product_id',p.id).maybeSingle();
+    if(!authorized||chosen!==state)return;
+    if(error)throw error;
+    p.product_expiry=data;
+    p.expiryUnavailable=false;
+    $('expiry').value=expiryOf(p)||'';
+    $('expiry').disabled=false;
+    $('saveExpiry').disabled=false;
+    $('expiryStatus').textContent='';
+    render();
+  }catch{
+    if(chosen===state)$('expiryStatus').textContent='تعذرت قراءة الصلاحية. اضغط تحديث ثم اختر المنتج مجددًا.';
+  }
+}
 async function openTools(p,scroll=true){
   if(!authorized)return;
   resetTools();
   const state=chosen={p};
+  $('toolProduct').value=p.id;
+  $('tools').hidden=false;
+  $('tools').disabled=false;
   $('controls').open=true;
   $('chosen').textContent=p.name_ar+' · '+(p.barcode||'');
   if(scroll)$('controls').scrollIntoView({block:'start'});
-  $('dates').querySelector('button').disabled=!!p.expiryUnavailable;
+  $('expiry').disabled=false;
+  $('saveExpiry').disabled=false;
   $('expiry').value=expiryOf(p)||'';
+  if(p.expiryUnavailable)readExpiry(state);
+  loadOffers(state).catch(()=>{
+    if(chosen===state)$('toolStatus').textContent='تعذر تحميل العروض. يمكنك متابعة تعديل الصلاحية.';
+  });
+}
+async function loadOffers(state){
+  const {p}=state;
   const [display,sales]=await Promise.all([
     db.from('store_settings').select('value').eq('key','showcase').maybeSingle(),
     db.from('promotions').select('id,title,ends_at,is_active').eq('promotion_type','product').eq('target',p.id)
   ]);
   if(!authorized||state!==chosen)return;
-  $('tools').disabled=false;
+  $('offerTools').disabled=false;
   state.items=display.data?.value??[];
   const invalid=!!display.error||!Array.isArray(state.items);
   for(const id of ['feature','unbanner'])$(id).disabled=invalid;
@@ -104,6 +148,7 @@ async function saveTool(write,success='تم الحفظ'){
 }
 $('dates').onsubmit=e=>{
   e.preventDefault();
+  if(!chosen||chosen.p.expiryUnavailable)return;
   const expires_on=$('expiry').value;
   return saveTool(async({p})=>{
     const old=expiryOf(p);

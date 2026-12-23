@@ -1,6 +1,8 @@
 body{font:16px system-ui;background:#f8f5f4;color:#30252a;margin:0}main{max-width:1200px;margin:auto;padding:24px}header,section,article{background:white;padding:18px;border-radius:12px;margin-bottom:12px}input,select,button{font:inherit;padding:10px;border:1px solid #ccc;border-radius:8px;margin:4px;max-width:100%;box-sizing:border-box}button{background:#523746;color:white;cursor:pointer}article{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border:1px solid #eee}article strong{flex:1;min-width:180px}label{display:inline-block}small{display:block;color:#666} [hidden]{display:none!important}#controls{border:1px solid #dccbd1;border-radius:12px;margin:16px 0;padding:16px}
 summary{cursor:pointer;font-weight:bold}
-#tools{border:0;min-width:0;padding:0}
+#tools,#offerTools{border:0;min-width:0;padding:0}
+#toolProduct{display:block;width:min(100%,36rem);margin:8px 0}
+#expiryStatus{color:#982142}
 #tools form{border-top:1px solid #eee;padding:10px 0;margin-top:10px}
 .expired,#toolStatus{color:#982142;font-weight:bold}
 button:disabled{opacity:.55;cursor:default}
