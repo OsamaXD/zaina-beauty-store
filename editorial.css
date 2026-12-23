@@ -128,7 +128,7 @@ body.detail-open{overflow:hidden}
   .hero-art.hero-brand img{width:clamp(140px,48%,280px);max-height:75%;max-width:calc(100% - 55px)}
 }
 
-#showcase .store-banner{display:grid;position:relative;margin:24px auto;width:min(92%,1180px);border:0;padding:0;overflow:hidden;border-radius:20px;background:#442637;color:white;cursor:pointer}
-.store-banner img{width:100%;height:clamp(160px,26vw,350px);object-fit:cover;opacity:.78}
-.store-banner strong{position:absolute;inset-inline-start:5%;bottom:12%;background:#39172deb;padding:12px 20px;border-radius:24px;font-size:clamp(16px,2vw,24px)}
+#showcase .store-banner{display:grid;position:relative;margin:24px auto;width:min(92%,1180px);border:0;padding:0;overflow:hidden;grid-template-columns:minmax(0,1fr);border-radius:0;background:transparent;color:white;cursor:pointer}
+.store-banner img{width:100%;display:block;height:auto;object-fit:contain;object-position:center}
+.store-banner strong{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #showcase [data-until]{display:block;text-align:center;background:#792445;color:white;padding:8px;border-radius:12px;font-variant-numeric:tabular-nums;margin-bottom:8px}

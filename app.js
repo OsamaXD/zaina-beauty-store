@@ -65,7 +65,7 @@ function activeNow(p){const now=Date.now();return (!p.starts_at||new Date(p.star
 function productPromotions(p){return promotions.filter(x=>x.promotion_type!=='coupon'&&x.is_active&&activeNow(x)&&((x.promotion_type==='product'&&x.target===p.id)||(x.promotion_type==='brand'&&p.brand&&String(x.target).trim().toLowerCase()===p.brand.trim().toLowerCase())))}
 function productDiscount(p){const eligible=productPromotions(p);if(!eligible.length)return 0;return Math.min(p.price,Math.max(...eligible.map(x=>x.discount_type==='percent'?p.price*Number(x.discount_value)/100:Number(x.discount_value))))}
 function shownPrice(p){return Math.max(0,p.price-productDiscount(p))}
-function renderCampaignBanner(){const banner=$('#campaignBanner');if(!banner)return;const campaign=promotions.find(p=>p.promotion_type!=='coupon'&&p.is_active&&p.show_banner&&activeNow(p));if(!campaign){banner.hidden=true;return;}$('#campaignBannerText').textContent=campaign.title;$('#campaignBannerLink').textContent=lang==='en'?'Shop now →':'تسوقي الآن ←';banner.hidden=false;}
+function renderCampaignBanner(){const banner=$('#campaignBanner');if(!banner)return;const campaign=promotions.find(p=>p.promotion_type!=='coupon'&&p.is_active&&p.show_banner&&activeNow(p));if(!campaign){banner.hidden=true;return;}$('#campaignBannerText').textContent=campaign.title;$('#campaignBannerLink').textContent=lang==='en'?'View products →':'عرض المنتجات ←';banner.hidden=false;}
 let placements=[], displayVersion='';
 let catalogState='loading', detailQuantity=1, activeDetailId=null, detailReturnFocus=null, drawerReturnFocus=null;
 let favorites=new Set(), favoritesOnly=false;
@@ -206,7 +206,7 @@ function openProductDetails(p){
   if(!modal.classList.contains('show'))detailReturnFocus=document.activeElement;
   activeDetailId=p.id;detailQuantity=1;
   $('#detailImage').innerHTML=p.image?`<img src="${esc(p.image)}" alt="${esc(p.name)}">`:`<span>${tr('الصورة غير متوفرة','Image unavailable')}</span>`;
-  $('#detailCategory').textContent=catLabel(p.cat);$('#detailSubcategory').textContent=p.subcategory||'';
+  $('#detailCategory').textContent=p.cat==='skincare'?'':catLabel(p.cat);$('#detailSubcategory').textContent=p.subcategory||'';
   $('#detailBrand').textContent=p.brand||'';$('#detailBrand').hidden=!p.brand;
   $('#detailName').textContent=p.name;
   $('#detailFacts').innerHTML=[p.size_label,detailValue(p,'skin_type')].filter(Boolean).map(v=>`<span>${esc(v)}</span>`).join('');syncFavorites();

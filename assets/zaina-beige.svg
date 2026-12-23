@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="210 215 780 780">
+<title>Zaina Beauty</title>
+<rect x="210" y="215" width="780" height="780" fill="#d6bea6"/>
+<g fill="#fff5ec">
+<path d="M400 339C216 486 233 737 400 869C222 748 207 475 400 339M800 339C984 486 967 737 800 869C978 748 993 475 800 339"/>
+<path d="M411 550C367 535 390 441 538 430C632 423 742 480 787 397C771 453 711 460 605 444C433 418 363 514 411 550"/>
+<path d="M767 428Q618 538 414 760C345 833 360 720 460 696C575 672 690 901 844 779C725 886 634 648 446 691C354 714 342 842 420 762Q570 605 767 428" fill-rule="evenodd"/>
+<path d="M785 401C730 472 758 496 780 529C795 551 763 561 813 611C836 635 779 631 798 660Q808 671 780 678Q803 690 788 697Q780 702 785 714C800 775 714 731 682 750" fill="none" stroke="#fff5ec" stroke-width="5" stroke-linejoin="round"/>
+<path d="M711 544Q733 558 769 556Q770 565 781 565Q733 572 711 544"/>
+<g text-anchor="middle" font-family="Arial,sans-serif" font-size="74">
+<text transform="translate(450 351) rotate(-27)">Z</text>
+<text transform="translate(531 324) rotate(-12)">A</text>
+<text x="606" y="315">I</text>
+<text transform="translate(681 322) rotate(13)">N</text>
+<text transform="translate(760 348) rotate(27)">A</text>
+</g>
+<g text-anchor="middle" font-family="Arial,sans-serif" font-size="65">
+<text transform="translate(430 905) rotate(26)">B</text>
+<text transform="translate(503 936) rotate(15)">E</text>
+<text transform="translate(577 949) rotate(4)">A</text>
+<text transform="translate(654 947) rotate(-7)">U</text>
+<text transform="translate(726 933) rotate(-17)">T</text>
+<text transform="translate(789 907) rotate(-29)">Y</text>
+</g></g></svg>
