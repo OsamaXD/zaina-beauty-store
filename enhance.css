@@ -1,0 +1,49 @@
+#quickTools,#memberArea{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:18px var(--gutter)}
+#quickTools button,#memberArea button{border-radius:30px;font-size:13px;background:transparent;padding:7px 16px;color:var(--accent)}
+#quickTools button:hover,#memberArea button:hover{background:var(--warm)}
+#quickTools button:focus-visible,.cardTools button:focus-visible{outline:2px solid var(--accent)}
+.header-search{position:relative;overflow:visible}
+#suggestions{position:absolute;inset-inline:0;top:100%;background:var(--paper);padding:10px;box-shadow:0 10px 30px #3a202128;border-radius:16px;z-index:11;max-height:46vh;overflow:auto}
+#suggestions button{display:flex;gap:12px;justify-content:space-between;width:100%;padding:10px;text-align:start;align-items:center;color:var(--ink);font-size:14px}
+#suggestions b{white-space:nowrap}
+#suggestions button:hover,#suggestions button:focus-visible{background:var(--warm)}
+.cardTools{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}
+.cardTools button{padding:6px;background:transparent;border:none;font:inherit;font-size:13px;color:var(--accent);cursor:pointer;min-height:36px}
+.cardTools button[aria-pressed=true]{background:var(--warm);border-radius:10px}
+.cardTools small,.deal-time{color:#96334a;font-weight:600}
+#sheet{margin:auto;width:min(90vw,730px);border:1px solid var(--rule);border-radius:18px;color:var(--ink);background:var(--paper);padding:24px;max-height:85dvh}
+#sheet::backdrop{background:#32131c66}
+#sheet>form{float:inline-end;padding:0}
+#sheet article{border-top:1px solid var(--rule);padding:16px}
+#sheet p{white-space:pre-line}
+.scrollTable{clear:both;overflow:auto;max-height:56vh}
+.scrollTable table{width:100%;border-collapse:collapse}
+.scrollTable th,.scrollTable td{text-align:start;padding:12px;border-bottom:1px solid var(--rule);min-width:120px;vertical-align:top}
+.scrollTable th{background:var(--warm)}
+#checkoutForm .gift{display:flex;align-items:center;gap:10px;flex-direction:row}
+#giftWrap{width:18px;height:18px;min-height:0;accent-color:var(--accent)}
+#operations svg{width:100%;max-height:280px}
+#operations .bar{fill:#8b4257}
+#operations .bar:hover{fill:#aa7748}
+#operations svg text{font:12px system-ui;fill:currentColor}
+#operations output{white-space:pre-wrap}
+#labels{display:none}
+@media print{
+ body:has(#labels)>:not(#labels){display:none!important}
+ body:has(#labels){height:auto!important;overflow:visible!important;position:static!important}
+ #labels{display:flex;flex-wrap:wrap;color:black;background:white}
+ #labels article{width:62mm;break-inside:avoid;padding:2mm;border:1px dotted #bbb;text-align:center;font:11pt Arial}
+ #labels svg{width:100%;height:19mm}
+}
+@media(max-width:620px){
+ #quickTools{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-bottom:6px}
+ #quickTools button{flex:none}
+}
+@media screen{
+ html[data-mode=night]{color-scheme:dark;--ink:#fff0e8;--paper:#241c22;--accent:#ffcad4;--subtle:#dfc6ba;--rule:#654853;--warm:#432c38;--app-green:#944764;--app-green-dark:#ffdfcc;--app-sage:#432b37;--canvas:#261d21}
+ [data-mode=night] :is(body,.editorial-header,.product,.plus details,.plus input,.plus select,.plus textarea,.plus button,.plus .spot,.hero-secondary,.drawer,.modal-card,.header-search,.catalog-search,.mobile-bottom-nav,.detail-purchase,footer,.section,.detail-info-block,.cart-line,#storeContacts,.detail-topbar,nav,.filters button,#catalogSort,#waDialog,#waDialog pre,.back-stock,.category,.admin-section,.admin-item,.order-details,#checkoutForm input,#checkoutForm select,#checkoutForm textarea){background:#30232b!important;color:#fff0e8!important;border-color:#644851!important}
+ [data-mode=night] :is(h1,h2,h3,h4,.editorial-header a,.editorial-header button,.product .product-brand,.cardTools small,.deal-time,.product-title,.plus .brands span,.plus .rail b,.app-hero p,.spot small,.detail-description,.category-label,.detail-stock,.catalog-search input,.header-search input,.price,.detail-back,.detail-bag,.drawer a,footer a,.detail-info-block p){color:#fce9dd!important}
+ [data-mode=night] :is(.plus .brands img:not(.deep img),.plus .rail img){background:white;padding:6px;border-radius:8px}
+ [data-mode=night] .topline,[data-mode=night] .primary,[data-mode=night] .add,[data-mode=night] button[aria-pressed=true]{background:#81415c!important;color:white!important}
+ [data-mode=night] .header-search input::placeholder,[data-mode=night] .catalog-search input::placeholder{color:#dac2be}
+}

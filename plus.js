@@ -105,6 +105,7 @@ export function storePlus(ctx){
  let timer
  function bag(){
   clearTimeout(timer)
+  if(session&&!cart().length)customerDb.rpc('zaina_bag_alert',{mode:'stop'}).then(()=>{})
   if(session)timer=setTimeout(()=>rpc('bag',{items:cart().map(x=>({id:x.id,qty:x.qty}))}).catch(()=>{}),500)
  }
  function details(p){
@@ -199,5 +200,5 @@ export function storePlus(ctx){
    }
   }catch{if(ctx.admin()===admin)panel.textContent='تعذّر تحميل التقارير الإضافية'}
  }
- return {alerts,reports,details,discover,receipt,bag,shipping}
+ return {sync,alerts,reports,details,discover,receipt,bag,shipping}
 }

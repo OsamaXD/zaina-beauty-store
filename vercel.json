@@ -1,4 +1,5 @@
 {
+  "rewrites": [{"source":"/sitemap.xml","destination":"/api/catalog-sitemap"}],
   "headers": [
     {
       "source": "/(.*)",

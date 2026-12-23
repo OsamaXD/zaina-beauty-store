@@ -5,9 +5,9 @@ const senderIds=(env('WA_PHONE_IDS')).split(',').filter(id=>/^\d+$/.test(id))
 const secret=env('WA_APP_SECRET'),verify=env('WA_VERIFY_TOKEN'),access=env('WA_ACCESS_TOKEN')
 const template=env('WA_MARKETING_TEMPLATE'),version=env('WA_GRAPH_VERSION')
 const configured=senderIds.length&&secret&&verify&&access&&/^[a-z0-9_]+$/.test(template)&&/^v\d+\.\d+$/.test(version)
-async function task(action_name:string,payload:Record<string,unknown>){
+async function task(action_name:string,payload:Record<string,unknown>,bag=false){
  const key=env('SUPABASE_SERVICE_ROLE_KEY')
- const res=await fetch(env('SUPABASE_URL')+'/rest/v1/rpc/zaina_wa_tasks',{
+ const res=await fetch(env('SUPABASE_URL')+'/rest/v1/rpc/'+(bag?'zaina_bag_worker':'zaina_wa_tasks'),{
   method:'POST',headers:{apikey:key,Authorization:'Bearer '+key,'Content-Type':'application/json'},
   body:JSON.stringify({action_name,payload}),signal:AbortSignal.timeout(6000)
  })
@@ -48,6 +48,28 @@ Deno.serve(async(req:Request)=>{
  try{
   const token=req.headers.get('x-zaina-worker')
   if(token){
+   if(req.headers.get('x-zaina-kind')==='bag'){
+    const name=env('WA_CART_TEMPLATE')
+    if(!/^[a-z0-9_]+$/.test(name))return new Response(null,{status:503})
+    const reminders=await task('claim',{token},true)
+    for(const item of reminders){
+     const input={...item,token}
+     let state='skipped'
+     if(await task('check',input,true)){
+      try{
+       const result=await fetch('https://graph.facebook.com/'+version+'/'+senderIds[0]+'/messages',{
+        method:'POST',headers:{Authorization:'Bearer '+access,'Content-Type':'application/json'},
+        body:JSON.stringify({messaging_product:'whatsapp',to:item.recipient,type:'template',template:{name,language:{code:'ar'}}}),
+        signal:AbortSignal.timeout(4000)
+       })
+       state=result.ok?'sent':'failed'
+       await result.body?.cancel()
+      }catch{state='failed'}
+     }
+     await task('finish',{...input,state},true)
+    }
+    return new Response('ok')
+   }
    const rows=await task('claim',{token})
    await Promise.all(rows.map((row:{recipient:string,promo:string})=>send(token,row)))
    return new Response('ok')
@@ -61,6 +83,9 @@ Deno.serve(async(req:Request)=>{
    if(!senderIds.includes(value?.metadata?.phone_number_id)||!storeNumbers.has(String(value?.metadata?.display_phone_number).replace(/\D/g,'')))continue
    for(const msg of value.messages||[]){
     const word=msg.text?.body?.trim().toLowerCase()
+    const reminder=word?.match(/^ذكرني بسلتي ([0-9a-f-]{36})$/)
+    if(reminder)await task('join',{tag:reminder[1],recipient:msg.from,ts:msg.timestamp},true)
+    if(['stop','إلغاء','الغاء','إلغاء الاشتراك'].includes(word))await task('stop',{recipient:msg.from,ts:msg.timestamp},true)
     if(['اشترك بعروض زينة بيوتي','subscribe to zaina beauty offers','stop','إلغاء','الغاء','إلغاء الاشتراك'].includes(word)){
      await task('consent',{recipient:msg.from,ts:msg.timestamp,join:word==='اشترك بعروض زينة بيوتي'||word==='subscribe to zaina beauty offers'})
     }
