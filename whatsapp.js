@@ -8,7 +8,7 @@ export function waLink(phone,text){
 }
 export function offerMessage(p,products){
  const amount=Number(p.discount_value)+(p.discount_type==='percent'?'%':' د.أ')
- const target=p.promotion_type==='coupon'?'استخدمي كود الخصم '+p.code+' عند إتمام الطلب':
+ const target=p.promotion_type==='coupon'?'استخدم كود الخصم '+p.code+' عند إتمام الطلب':
   'على '+(p.promotion_type==='product'?products.find(x=>x.id===p.target)?.name_ar||'المنتج المحدد':p.target)
  const date=d=>new Date(d).toLocaleString('ar-JO',{timeZone:'Asia/Amman'})
  return ['ZAINA BEAUTY 🌸',p.title,'خصم '+amount+' '+target,
@@ -24,8 +24,8 @@ export function setupMessaging({settings,supabase,tr,esc}){
  function refresh(){
   const nums=contactList(settings)
   contact.hidden=!nums.length
-  contact.innerHTML='<h3>'+tr('تواصلي معنا عبر واتساب','Chat on WhatsApp')+'</h3><div class="wa-links">'+links(tr('مرحباً زينة بيوتي','Hello Zaina Beauty'))+'</div>'+
-  (ready?'<details><summary>'+tr('عروض واتساب','WhatsApp offers')+'</summary><p>'+tr('أرسلي رسالة الاشتراك لتلقي عروضنا التسويقية. للإلغاء أرسلي «إلغاء» في أي وقت.','Send the opt-in message to receive marketing offers. Reply STOP anytime.')+'</p><div class="wa-links">'+links(tr('اشترك بعروض زينة بيوتي','Subscribe to Zaina Beauty offers'))+'</div></details>':'')
+  contact.innerHTML='<h3>'+tr('تواصل معنا عبر واتساب','Chat on WhatsApp')+'</h3><div class="wa-links">'+links(tr('مرحباً زينة بيوتي','Hello Zaina Beauty'))+'</div>'+
+  (ready?'<details><summary>'+tr('عروض واتساب','WhatsApp offers')+'</summary><p>'+tr('أرسل رسالة الاشتراك لتلقي عروضنا التسويقية. للإلغاء أرسل «إلغاء» في أي وقت.','Send the opt-in message to receive marketing offers. Reply STOP anytime.')+'</p><div class="wa-links">'+links(tr('اشترك بعروض زينة بيوتي','Subscribe to Zaina Beauty offers'))+'</div></details>':'')
   document.querySelector('#promoWhatsapp').disabled=!ready
   document.querySelector('#waNotice').textContent=ready?'الإرسال للمشتركين متاح للعروض المحددة فقط.':'المشاركة اليدوية متاحة. الإرسال التلقائي بانتظار ربط Meta واعتماد القالب.'
  }

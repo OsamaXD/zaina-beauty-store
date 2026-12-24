@@ -35,13 +35,13 @@ export function enhance(ctx){
  const mobile=$('#quickTools')
  function renderTools(){
   mobile.innerHTML=button('compare',tr('المقارنة','Compare')+' ('+selection.length+'/3)')+
-   button('repeat',tr('اشتري مرة ثانية','Buy again'))+
+   button('repeat',tr('اشترِ مرة ثانية','Buy again'))+
    button('theme',document.documentElement.dataset.mode==='night'?tr('الوضع النهاري','Light mode'):tr('الوضع الليلي','Dark mode'))+
    (matchMedia('(display-mode: standalone)').matches?'':button('install',tr('تثبيت المتجر','Install app')))
   document.querySelectorAll('[data-compare]').forEach(b=>{
    const on=selection.includes(b.dataset.compare)
    b.setAttribute('aria-pressed',String(on))
-   b.textContent=on?tr('✓ للمقارنة','✓ Selected'):tr('قارني','Compare')
+   b.textContent=on?tr('✓ للمقارنة','✓ Selected'):tr('قارن','Compare')
   })
  }
  function toggle(id){
@@ -53,7 +53,7 @@ export function enhance(ctx){
  function comparison(){
   const a=selection.map(id=>products().find(p=>p.id===id)).filter(Boolean)
   const fields=[[tr('السعر','Price'),p=>money(shownPrice(p))],[tr('الحجم','Size'),p=>esc(p.size_label||'—')],[tr('المكوّنات الفعالة','Ingredients'),p=>text(p,'active_ingredients')],[tr('الفوائد','Benefits'),p=>text(p,'benefits')],[tr('الملاءمة','Suitability'),p=>text(p,'skin_type')]]
-  show(tr('مقارنة المنتجات','Compare products'),a.length?'<div class="scrollTable"><table><thead><tr><th></th>'+a.map(p=>'<th>'+esc(p.name)+button('drop',tr('إزالة','Remove'),p.id)+'</th>').join('')+'</tr></thead><tbody>'+fields.map(([field,fn])=>'<tr><th>'+field+'</th>'+a.map(p=>'<td>'+fn(p)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':tr('اختاري «قارني» على بطاقات المنتجات، حتى ثلاثة منتجات.','Choose Compare on up to three products.'))
+  show(tr('مقارنة المنتجات','Compare products'),a.length?'<div class="scrollTable"><table><thead><tr><th></th>'+a.map(p=>'<th>'+esc(p.name)+button('drop',tr('إزالة','Remove'),p.id)+'</th>').join('')+'</tr></thead><tbody>'+fields.map(([field,fn])=>'<tr><th>'+field+'</th>'+a.map(p=>'<td>'+fn(p)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':tr('اختر «قارن» على بطاقات المنتجات، حتى ثلاثة منتجات.','Choose Compare on up to three products.'))
  }
  function history(){
   let prior=[]
@@ -68,7 +68,7 @@ export function enhance(ctx){
  }
  function repeat(){
   const a=history()
-  show(tr('اشتري مرة ثانية','Buy again'),a.length?'<p>'+tr('تُضاف الأصناف المتاحة فقط بالسعر الحالي. راجعي السلة قبل إرسال طلب جديد.','Only available items are added at current prices. Review your bag before submitting.')+'</p>'+a.map((o,i)=>'<article><b>#'+esc(o.num)+'</b><p>'+(o.items||[]).map(x=>esc(products().find(p=>p.id===x.id)?.name||'—')+' × '+Number(x.qty)).join('، ')+'</p>'+button('again',tr('إضافة للسلة','Add to bag'),i)+'</article>').join(''):tr('ما في طلبات سابقة محفوظة على هذا الجهاز أو الحساب.','No earlier orders on this device or account.'))
+  show(tr('اشترِ مرة ثانية','Buy again'),a.length?'<p>'+tr('تُضاف الأصناف المتاحة فقط بالسعر الحالي. راجع السلة قبل إرسال طلب جديد.','Only available items are added at current prices. Review your bag before submitting.')+'</p>'+a.map((o,i)=>'<article><b>#'+esc(o.num)+'</b><p>'+(o.items||[]).map(x=>esc(products().find(p=>p.id===x.id)?.name||'—')+' × '+Number(x.qty)).join('، ')+'</p>'+button('again',tr('إضافة للسلة','Add to bag'),i)+'</article>').join(''):tr('ما في طلبات سابقة محفوظة على هذا الجهاز أو الحساب.','No earlier orders on this device or account.'))
  }
  function again(index){
   const o=history()[index]
@@ -86,7 +86,7 @@ export function enhance(ctx){
  }
  function accountView(){
   const r=profile.count?Number(profile.rating).toFixed(1)+' ★ ('+Number(profile.count)+')':tr('لا تقييمات بعد','No ratings yet')
-  $('#memberArea').innerHTML='<strong>'+tr('تقييم المتجر','Store rating')+' · '+r+'</strong>'+button('rate',tr('قيّمي تجربتك','Rate your experience'))+
+  $('#memberArea').innerHTML='<strong>'+tr('تقييم المتجر','Store rating')+' · '+r+'</strong>'+button('rate',tr('قيّم تجربتك','Rate your experience'))+
    (config.birthday||config.reward?button('rewards',tr('الميلاد والإحالة','Birthday & referral')):'')+
    button('returns',tr('الاستبدال والاسترجاع','Returns'))+'<a href="/privacy.html">'+tr('الخصوصية','Privacy')+'</a>'
  }
@@ -116,13 +116,13 @@ export function enhance(ctx){
   if(!state)return
   reminders.hidden=false
   const waiting=state==='waiting'
-  reminders.innerHTML=button(waiting?'cancelReminder':'remind',waiting?tr('إلغاء التذكير','Cancel reminder'):tr('ذكّريني مرة واحدة عبر واتساب بعد يوم','One WhatsApp reminder after a day'))
+  reminders.innerHTML=button(waiting?'cancelReminder':'remind',waiting?tr('إلغاء التذكير','Cancel reminder'):tr('ذكّرني مرة واحدة عبر واتساب بعد يوم','One WhatsApp reminder after a day'))
  }
  $('#cartBtn').addEventListener('click',reminderView)
  $('#mobileCartBtn').addEventListener('click',reminderView)
  $('#detailCartBtn').addEventListener('click',reminderView)
  function pay(){
-  $('#cliqInfo').textContent=$('#buyerPayment').value==='online'&&config.cliq?tr('اسم CliQ التجاري ','CliQ alias ')+config.cliq+tr(' · تأكدي من المبلغ واسم المستفيد قبل التحويل. الدفع يخضع للتأكيد اليدوي.',' · Verify the amount and payee. Payment is confirmed manually.'):''
+  $('#cliqInfo').textContent=$('#buyerPayment').value==='online'&&config.cliq?tr('اسم CliQ التجاري ','CliQ alias ')+config.cliq+tr(' · تأكّد من المبلغ واسم المستفيد قبل التحويل. الدفع يخضع للتأكيد اليدوي.',' · Verify the amount and payee. Payment is confirmed manually.'):''
  }
  $('#buyerPayment').onchange=pay
  $('#checkoutBtn').addEventListener('click',pay)
@@ -132,15 +132,15 @@ export function enhance(ctx){
  }
  function card(p){
   const promo=ctx.promos(p).filter(x=>x.ends_at).sort((a,b)=>Date.parse(a.ends_at)-Date.parse(b.ends_at))[0]
-  return '<div class="cardTools"><button type="button" data-compare="'+p.id+'">'+tr('قارني','Compare')+'</button>'+
+  return '<div class="cardTools"><button type="button" data-compare="'+p.id+'">'+tr('قارن','Compare')+'</button>'+
    (p.stock<=3?'<small>'+tr('باقي '+p.stock+' فقط','Only '+p.stock+' left')+'</small>':'')+'</div>'+
    (config.trio?.includes(p.id)?'<small>'+tr('كل ثالث قطعة من هذا الصنف مجاناً عند تطبيق أفضل عرض','Every third one free when this is the best deal')+'</small>':'')+
    (promo?'<small class="deal-time" data-until="'+esc(promo.ends_at)+'"></small>':'')
  }
  function member(kind){
-  if(!account)return show(tr('حسابي','My account'),'<a href="customer.html">'+tr('سجلي الدخول بحساب الزبونة','Sign in to your customer account')+'</a>')
+  if(!account)return show(tr('حسابي','My account'),'<a href="customer.html">'+tr('سجّل الدخول بحسابك','Sign in to your customer account')+'</a>')
   if(kind==='rate')return show(tr('تقييم المتجر','Store rating'),'<form data-action="rating"><label>'+tr('متاح بعد استلام طلب مسجّل بالحساب','Available after delivery of an account order')+'<select name="rating">'+[5,4,3,2,1].map(n=>'<option value="'+n+'">'+'★'.repeat(n)+'</option>').join('')+'</select></label><button>'+tr('حفظ','Save')+'</button></form>')
-  show(tr('المكافآت','Rewards'),(config.reward?'<p>'+tr('شاركي رمزك لكسب نقاط بعد تسليم أول طلب لصديقتك المسجّلة.','Share your code to earn points after your friend’s first account order is delivered.')+' '+config.reward+'</p>'+(profile.ref?'<code>REF-'+esc(profile.ref)+'</code>':''):'')+
+  show(tr('المكافآت','Rewards'),(config.reward?'<p>'+tr('شارك رمزك لكسب نقاط بعد تسليم أول طلب لمن استخدم رمزك.','Share your code to earn points after your friend’s first account order is delivered.')+' '+config.reward+'</p>'+(profile.ref?'<code>REF-'+esc(profile.ref)+'</code>':''):'')+
    '<form data-action="member">'+(Number(config.birthday)>0?(profile.birthday?'<p>BIRTHDAY · '+config.birthday+'% · '+esc(profile.birthday)+'</p>':'<label>'+tr('تاريخ الميلاد بالشهر واليوم فقط. يُحفظ مرة واحدة.','Birthday month and day only. Saved once.')+'<input name="birthday" placeholder="MM-DD" pattern="[0-9]{2}-[0-9]{2}" dir="ltr"></label>'):'')+'<button>'+tr('تفعيل','Activate')+'</button></form>')
  }
  panel.onsubmit=async e=>{
@@ -155,9 +155,9 @@ export function enhance(ctx){
   const {fn,id}=b.dataset
   if(fn==='remind'){
    const tag=await reminder('request')
-   if(!tag)return alert(tr('أعيدي فتح السلة بعد لحظة','Reopen your bag in a moment'))
+   if(!tag)return alert(tr('أعد فتح السلة بعد لحظة','Reopen your bag in a moment'))
    const url=waLink(contactList(ctx.settings)[0],'ذكرني بسلتي '+tag)
-   reminders.innerHTML='<a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+tr('أرسلي الرسالة خلال 30 دقيقة لتأكيد التذكير مرة واحدة. للإلغاء أرسلي إلغاء.','Send the message within 30 minutes to opt in once. Reply STOP to cancel.')+'</a>'
+   reminders.innerHTML='<a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+tr('أرسل الرسالة خلال 30 دقيقة لتأكيد التذكير مرة واحدة. للإلغاء أرسل إلغاء.','Send the message within 30 minutes to opt in once. Reply STOP to cancel.')+'</a>'
   }
   if(fn==='cancelReminder'){await reminder('stop');await reminderView()}
   if(fn==='product'){$('#suggestions').hidden=true;ctx.open(products().find(p=>p.id===id))}
@@ -173,10 +173,10 @@ export function enhance(ctx){
   }
   if(fn==='install'){
    if(install){await install.prompt();install=null}
-   else show(tr('تثبيت المتجر','Install app'),tr('من قائمة المتصفح اختاري «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية». على آيفون افتحي المتجر في Safari واضغطي «مشاركة» ثم «إضافة إلى الشاشة الرئيسية».','Choose Install app or Add to Home Screen from the browser menu. On iPhone use Safari → Share → Add to Home Screen.'))
+   else show(tr('تثبيت المتجر','Install app'),tr('من قائمة المتصفح اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية». على آيفون افتح المتجر في Safari واضغط «مشاركة» ثم «إضافة إلى الشاشة الرئيسية».','Choose Install app or Add to Home Screen from the browser menu. On iPhone use Safari → Share → Add to Home Screen.'))
   }
   if(fn==='rate'||fn==='rewards')member(fn)
-  if(fn==='returns')show(tr('الاستبدال والاسترجاع','Returns'),'<p>'+esc(config.returns||tr('للاستبدال أو الإرجاع، تواصلي معنا برقم الطلب واسم المنتج لتأكيد الإجراءات قبل إرساله. تبقى حقوقك القانونية محفوظة.','Contact us with your order number and item before returning it. Your statutory rights remain unaffected.'))+'</p>'+contactList(ctx.settings).map(n=>'<a dir="ltr" href="'+esc(waLink(n,tr('استفسار عن استرجاع الطلب رقم ','Return request for order ')))+'">+'+n+'</a> ').join(''))
+  if(fn==='returns')show(tr('الاستبدال والاسترجاع','Returns'),'<p>'+esc(config.returns||tr('للاستبدال أو الإرجاع، تواصل معنا برقم الطلب واسم المنتج لتأكيد الإجراءات قبل إرساله. تبقى حقوقك القانونية محفوظة.','Contact us with your order number and item before returning it. Your statutory rights remain unaffected.'))+'</p>'+contactList(ctx.settings).map(n=>'<a dir="ltr" href="'+esc(waLink(n,tr('استفسار عن استرجاع الطلب رقم ','Return request for order ')))+'">+'+n+'</a> ').join(''))
  },true)
  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();install=e})
  if('serviceWorker' in navigator)navigator.serviceWorker.register('/restock-sw.js').catch(()=>{})

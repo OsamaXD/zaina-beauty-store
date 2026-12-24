@@ -86,7 +86,7 @@ begin
  when 'supplier' then insert into z_store.suppliers(name,contact) values(trim(arg->>'name'),arg->>'contact');
  when 'purchase' then insert into z_store.purchases(supplier,invoice,amount,purchased) values((arg->>'supplier')::uuid,trim(arg->>'invoice'),(arg->>'amount')::numeric,(arg->>'purchased')::date);
  when 'options' then
-  if (arg->>'reward')::int>0 and not exists(select 1 from z_store.rules where redeem>0) then raise exception 'حددي قيمة استبدال النقاط أولاً';end if;
+  if (arg->>'reward')::int>0 and not exists(select 1 from z_store.rules where redeem>0) then raise exception 'حدّد قيمة استبدال النقاط أولاً';end if;
   update z_store.options set birthday=(arg->>'birthday')::numeric,reward=(arg->>'reward')::int,cliq=trim(arg->>'cliq'),returns=trim(arg->>'returns'),
   trio=array(select distinct x::uuid from jsonb_array_elements_text(arg->'trio') x);
  when 'import' then
@@ -98,13 +98,13 @@ begin
    if code is null or code!~'^[A-Za-z0-9_-]{3,48}$' or price is null or price<0 or price>999999 or price<>round(price,2) or qty<0 then raise exception 'بيانات غير صالحة'; end if;
    if (select count(*) from public.products where barcode=code)>1 then raise exception 'باركود غير فريد';end if;
    select id into oldid from public.products where barcode=code;
-   if oldid is distinct from (rec->>'id')::uuid then raise exception 'تغيرت بيانات المنتجات، أعيدي المعاينة';end if;
+   if oldid is distinct from (rec->>'id')::uuid then raise exception 'تغيرت بيانات المنتجات، أعد المعاينة';end if;
    if oldid is null then
     if coalesce(trim(rec->>'name'),'')='' or qty is null then raise exception 'الاسم والكمية مطلوبان للمنتج الجديد';end if;
     insert into public.products(barcode,name_ar,brand,category,price_jod,stock,is_active) values(code,rec->>'name',rec->>'brand',rec->>'category',price,qty,false);
    else
     update public.products set price_jod=price,stock=coalesce(qty,stock),updated_at=now() where id=oldid and price_jod=(rec->>'previous')::numeric and (qty is null or stock=(rec->>'before')::int);
-    if not found then raise exception 'تغير السعر أو المخزون. أعيدي المعاينة';end if;
+    if not found then raise exception 'تغير السعر أو المخزون. أعد المعاينة';end if;
    end if;
   end loop;
  else raise exception 'unknown operation';end case;

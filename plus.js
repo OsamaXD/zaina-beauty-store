@@ -21,7 +21,7 @@ export function storePlus(ctx){
  const history=()=>read('recent').map(lookup).filter(available)
  function collections(){
    const best=(home.best||[]).map(lookup).filter(available),recent=history()
-   const sets={new:[tr('وصل حديثاً','New arrivals'),stock().slice(0,6)],best:[tr('الأكثر مبيعاً','Best sellers'),best],recent:[tr('شاهدتِ مؤخراً','Recently viewed'),recent]}
+   const sets={new:[tr('وصل حديثاً','New arrivals'),stock().slice(0,6)],best:[tr('الأكثر مبيعاً','Best sellers'),best],recent:[tr('شاهدت مؤخراً','Recently viewed'),recent]}
    if(!sets[tab][1].length)tab='new'
    return '<div class="tabs">'+Object.entries(sets).filter(([,v])=>v[1].length).map(([k,v])=>btn('tab',v[0],k).replace('<button','<button aria-pressed="'+(k===tab)+'"')).join('')+'</div>'+items(sets[tab][1])
  }
@@ -56,17 +56,17 @@ export function storePlus(ctx){
    root.hidden=!show
    if(!show)return
    const r=home.rules||{},bundle=(r.bundle||[]).map(lookup)
-   root.innerHTML='<div class="spot"><div><small>ZAINA BEAUTY</small><h2>'+tr('اكتشفي روتينك','Discover your routine')+'</h2></div>'+btn('quiz',tr('اختاري احتياجات بشرتك','Choose your skin needs'))+'</div><div id="routine"></div>'+
-    '<div class="brand-heading"><h3>'+tr('تسوّقي حسب الماركة','Shop by brand')+'</h3>'+btn('expand',tr('عرض الكل','View all'))+'</div><div class="brands"></div>'+
+   root.innerHTML='<div class="spot"><div><small>ZAINA BEAUTY</small><h2>'+tr('اكتشف روتينك','Discover your routine')+'</h2></div>'+btn('quiz',tr('اختر احتياجات بشرتك','Choose your skin needs'))+'</div><div id="routine"></div>'+
+    '<div class="brand-heading"><h3>'+tr('تسوّق حسب الماركة','Shop by brand')+'</h3>'+btn('expand',tr('عرض الكل','View all'))+'</div><div class="brands"></div>'+
     '<div id="collections">'+collections()+'</div>'+
     (bundle.length>1&&bundle.every(available)&&+r.bundle_pct?'<h3>'+tr('باقة بخصم ','Set discount ')+Number(r.bundle_pct)+'%</h3>'+pack(bundle,Math.min(bundle.reduce((n,p)=>n+shownPrice(p),0),bundle.reduce((n,p)=>n+p.price,0)*(1-r.bundle_pct/100))):'')+
-    (r.earn&&r.redeem?'<p>'+tr('رصيد النقاط','Points')+' · '+Number(home.points||0)+' · '+r.earn+tr(' لكل دينار عند التسليم. استخدمي POINTS عند الدفع، كل ',' per JOD on delivery. Use POINTS at checkout, ')+r.redeem+tr(' نقطة بدينار',' points per JOD')+'</p>':'')+
+    (r.earn&&r.redeem?'<p>'+tr('رصيد النقاط','Points')+' · '+Number(home.points||0)+' · '+r.earn+tr(' لكل دينار عند التسليم. استخدم POINTS عند الدفع، كل ',' per JOD on delivery. Use POINTS at checkout, ')+r.redeem+tr(' نقطة بدينار',' points per JOD')+'</p>':'')+
     (Number(r.first_pct)?'<p>'+tr('خصم أول طلب ','First order discount ')+Number(r.first_pct)+'%</p>':'')+
     tracking()
    shelf(stock())
  }
  function quiz(){
-   $('#routine').innerHTML='<form><label>'+tr('كيف تشعر بشرتك بعد الغسل؟','How does your skin feel after washing?')+'<select name="skin">'+[tr('مشدودة أو جافة','Tight or dry'),tr('دهنية أو لامعة','Oily'),tr('مناطق جافة وأخرى دهنية','Combination'),tr('متوازنة','Balanced')].map((x,i)=>'<option value="'+i+'">'+x+'</option>').join('')+'</select></label><label>'+tr('هل تتحسّس بسهولة؟','Sensitive skin?')+'<select name="sensitive"><option value="">'+tr('لا','No')+'</option><option value="yes">'+tr('نعم','Yes')+'</option></select></label><button>'+tr('اعرضي روتيني','Show my routine')+'</button></form><div id="matches"></div>'
+   $('#routine').innerHTML='<form><label>'+tr('كيف تشعر بشرتك بعد الغسل؟','How does your skin feel after washing?')+'<select name="skin">'+[tr('مشدودة أو جافة','Tight or dry'),tr('دهنية أو لامعة','Oily'),tr('مناطق جافة وأخرى دهنية','Combination'),tr('متوازنة','Balanced')].map((x,i)=>'<option value="'+i+'">'+x+'</option>').join('')+'</select></label><label>'+tr('هل تتحسّس بسهولة؟','Sensitive skin?')+'<select name="sensitive"><option value="">'+tr('لا','No')+'</option><option value="yes">'+tr('نعم','Yes')+'</option></select></label><button>'+tr('اعرض روتيني','Show my routine')+'</button></form><div id="matches"></div>'
    $('#routine form').onsubmit=e=>{
     e.preventDefault()
     const f=new FormData(e.target),skin=[/جاف|dry/i,/دهني|oily/i,/مختلط|combination/i,/عادي|normal/i][+f.get('skin')]
@@ -96,7 +96,7 @@ export function storePlus(ctx){
     }
     case 'pack':{
      const a=k.split(',').map(lookup)
-     if(a.some(p=>!available(p)||(cart().find(x=>x.id===p.id)?.qty||0)>=Math.min(50,p.stock))||new Set([...cart().map(x=>x.id),...k.split(',')]).size>40)return alert(tr('راجعي الكميات في السلة','Check quantities in your bag'))
+     if(a.some(p=>!available(p)||(cart().find(x=>x.id===p.id)?.qty||0)>=Math.min(50,p.stock))||new Set([...cart().map(x=>x.id),...k.split(',')]).size>40)return alert(tr('راجع الكميات في السلة','Check quantities in your bag'))
      a.forEach(p=>ctx.addProductToCart(p));b.textContent=tr('تمت الإضافة ✓','Added ✓');break
     }
    }
@@ -113,11 +113,11 @@ export function storePlus(ctx){
   save('recent',[p.id,...read('recent').filter(id=>id!==p.id)].slice(0,8))
   if($('#collections'))$('#collections').innerHTML=collections()
   const other=companion(p,stock(),cart())
-  extra.innerHTML=(other?'<h3>'+tr('اشتري معاً','Shop together')+'</h3>'+pack([p,other]):'')+
+  extra.innerHTML=(other?'<h3>'+tr('اشترِ المنتجين معاً','Shop together')+'</h3>'+pack([p,other]):'')+
    '<h3>'+tr('تقييمات المشترين','Buyer reviews')+'</h3><div id="ratings"></div>'+
-   (session?'<details><summary>'+tr('قيّمي المنتج بعد استلامه','Review a delivered purchase')+'</summary><form><select aria-label="Stars" name="stars">'+[5,4,3,2,1].map(n=>'<option value="'+n+'">'+'★'.repeat(n)+'</option>').join('')+'</select><textarea required maxlength="500" name="body" placeholder="'+tr('تجربتك مع المنتج','Your experience')+'"></textarea><label>'+tr('صورة عامة اختيارية بدون معلومات شخصية','Optional public photo without personal information')+' (JPEG ≤ 90 KB)<input type="file" accept="image/jpeg" name="photo"></label><button>'+tr('إرسال للمراجعة','Submit for moderation')+'</button></form></details>':'<a href="customer.html">'+tr('سجلي الدخول للتقييم بعد الاستلام','Sign in to review delivered purchases')+'</a>')
+   (session?'<details><summary>'+tr('قيّم المنتج بعد استلامه','Review a delivered purchase')+'</summary><form><select aria-label="Stars" name="stars">'+[5,4,3,2,1].map(n=>'<option value="'+n+'">'+'★'.repeat(n)+'</option>').join('')+'</select><textarea required maxlength="500" name="body" placeholder="'+tr('تجربتك مع المنتج','Your experience')+'"></textarea><label>'+tr('صورة عامة اختيارية بدون معلومات شخصية','Optional public photo without personal information')+' (JPEG ≤ 90 KB)<input type="file" accept="image/jpeg" name="photo"></label><button>'+tr('إرسال للمراجعة','Submit for moderation')+'</button></form></details>':'<a href="customer.html">'+tr('سجّل الدخول للتقييم بعد الاستلام','Sign in to review delivered purchases')+'</a>')
   rpc('view',{pid:p.id}).then(a=>{
-   if(current===p.id)$('#ratings').innerHTML=a?.length?a.map(review).join(''):tr('كوني أول من يقيّم المنتج','Be the first to review')
+   if(current===p.id)$('#ratings').innerHTML=a?.length?a.map(review).join(''):tr('كن أول من يقيّم المنتج','Be the first to review')
   }).catch(()=>{})
   const form=extra.querySelector('form')
   if(form)form.onsubmit=async e=>{
@@ -190,7 +190,7 @@ export function storePlus(ctx){
     e.preventDefault()
     const f=e.target,d=new FormData(f),op=f.dataset.op
     if(op==='gift'&&!confirm('تأكيد إصدار بطاقة بقيمة '+d.get('amount')+' د.أ؟'))return
-    if(op==='rules'&&!!Number(d.get('earn'))!==!!Number(d.get('redeem')))return alert('حددي قيمتي النقاط معاً')
+    if(op==='rules'&&!!Number(d.get('earn'))!==!!Number(d.get('redeem')))return alert('حدّد قيمتي النقاط معاً')
     const b=f.querySelector('button');b.disabled=true
     try{
      const result=await run(op,{...Object.fromEntries(d),bundle:d.getAll('bundle')})

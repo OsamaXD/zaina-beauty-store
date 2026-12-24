@@ -75,7 +75,7 @@ export function stockAlerts(ctx,read,save){
   if(!back.length||!enabled())return
   const previous=read('notified'),fresh=back.filter(p=>!previous.includes(p.id))
   if(!fresh.length)return
-  const body=tr('رجع منتج من قائمة التنبيهات. افتحي المتجر للتفاصيل.','An item on your watchlist is back. Open the store for details.')
+  const body=tr('رجع منتج من قائمة التنبيهات. افتح المتجر للتفاصيل.','An item on your watchlist is back. Open the store for details.')
   try{
    const options={body,tag:'zaina-restock',icon:'./assets/zaina-beige.svg'}
    if('serviceWorker' in navigator){
@@ -96,10 +96,10 @@ export function stockAlerts(ctx,read,save){
   const permission='Notification' in window&&isSecureContext
   host.innerHTML=(back.length?'<div class="back-stock" role="status">'+tr('توفّر من جديد','Back in stock')+back.map(p=>'<button type="button" data-stock-open="'+p.id+'">'+esc(p.name)+'</button>').join('')+'<button type="button" data-dismiss>'+tr('إخفاء','Dismiss')+'</button></div>':'')+
    '<details '+(open?'open':'')+'><summary>'+tr('تنبيهات التوفّر','Stock alerts')+' · '+watched.length+'</summary>'+
-   '<p>'+tr('اختاري المنتجات لمتابعتها على هذا الجهاز. نفحص التوفّر أثناء فتح المتجر وعند الرجوع إليه.','Watch products on this device. Stock is checked while the store is open and when you return.')+'</p>'+
+   '<p>'+tr('اختر المنتجات لمتابعتها على هذا الجهاز. نفحص التوفّر أثناء فتح المتجر وعند الرجوع إليه.','Watch products on this device. Stock is checked while the store is open and when you return.')+'</p>'+
    (permission?'<button type="button" data-permission>'+ (enabled()?tr('إيقاف إشعارات المتصفح','Disable browser alerts'):tr('تفعيل إشعارات المتصفح','Enable browser alerts'))+'</button>':'')+
    '<div aria-live="polite" id="notifyState"></div>'+
-   missing.map(p=>'<div class="stock-row"><span>'+esc(p.name)+'</span><button type="button" data-watch="'+p.id+'" aria-pressed="'+watched.includes(p.id)+'">'+(watched.includes(p.id)?tr('إلغاء التنبيه','Unwatch'):tr('نبّهيني','Notify me'))+'</button>'+
+   missing.map(p=>'<div class="stock-row"><span>'+esc(p.name)+'</span><button type="button" data-watch="'+p.id+'" aria-pressed="'+watched.includes(p.id)+'">'+(watched.includes(p.id)?tr('إلغاء التنبيه','Unwatch'):tr('نبّهني','Notify me'))+'</button>'+
    numbers.map(phone=>'<a target="_blank" rel="noopener noreferrer" href="https://wa.me/'+phone+'?text='+encodeURIComponent(tr('مرحباً، ممكن تنبيه عند توفر ','Please notify me when available: ')+p.name)+'">'+tr('طلب عبر واتساب','Ask via WhatsApp')+' <bdi>+'+phone+'</bdi></a>').join('')+'</div>').join('')+'</details>'
   void notify(back)
  }

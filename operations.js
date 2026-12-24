@@ -9,7 +9,7 @@ export function mapping(rows,products,cats){
   const get=k=>String(row[columns[k]]??'').trim()
   const barcode=get('barcode'),price=Number(get('price')),stock=get('stock')===''?null:Number(get('stock'))
   const found=products.filter(p=>p.barcode===barcode)
-  if(!/^[a-z0-9_-]{3,48}$/i.test(barcode)||seen.has(barcode)||found.length>1||!/^\d+(\.\d{1,2})?$/.test(get('price'))||price>999999||(stock!==null&&(!Number.isInteger(stock)||stock<0||stock>1000000)))throw Error('تحققي من الباركود والسعر والكمية في الصف '+(i+2))
+  if(!/^[a-z0-9_-]{3,48}$/i.test(barcode)||seen.has(barcode)||found.length>1||!/^\d+(\.\d{1,2})?$/.test(get('price'))||price>999999||(stock!==null&&(!Number.isInteger(stock)||stock<0||stock>1000000)))throw Error('تحقّق من الباركود والسعر والكمية في الصف '+(i+2))
   seen.add(barcode)
   const p=found[0]
   if(!p&&(!get('name')||!Object.hasOwn(cats,get('category'))||stock===null))throw Error('المنتج الجديد يحتاج الاسم ورمز القسم والكمية في الصف '+(i+2))
@@ -31,17 +31,17 @@ export async function operations(ctx,rpc,load){
  const list=a=>'<div class="scrollTable">'+a.map(x=>'<p>'+esc(x)+'</p>').join('')+'</div>'
  const suppliers=data.suppliers||[],days=data.days||[]
  root.innerHTML=tab('أداء المتجر','<select id="range" aria-label="الفترة"><option value="7">آخر 7 أيام</option><option value="30">آخر 30 يوماً</option><option value="12">آخر 12 شهراً</option></select><div id="plot"></div>')+
- tab('استيراد الأسعار والمنتجات من Excel','<p>ملف xlsx حتى 500 صف. عناوين الأعمدة بالترتيب المقترح</p><code dir="ltr">barcode, price, stock, name, category, brand</code><p>نسّقي الباركود كنص للحفاظ على الأصفار. للمنتج الحالي يُعدّل السعر والكمية فقط، وتبقى الكمية كما هي عند تركها فارغة. تُحفظ المنتجات الجديدة غير منشورة.</p><p>'+esc(Object.keys(ctx.cats).join(' · '))+'</p><input type="file" id="excel" accept=".xlsx"><div id="previewImport"></div>')+
+ tab('استيراد الأسعار والمنتجات من Excel','<p>ملف xlsx حتى 500 صف. عناوين الأعمدة بالترتيب المقترح</p><code dir="ltr">barcode, price, stock, name, category, brand</code><p>نسّق الباركود كنص للحفاظ على الأصفار. للمنتج الحالي يُعدّل السعر والكمية فقط، وتبقى الكمية كما هي عند تركها فارغة. تُحفظ المنتجات الجديدة غير منشورة.</p><p>'+esc(Object.keys(ctx.cats).join(' · '))+'</p><input type="file" id="excel" accept=".xlsx"><div id="previewImport"></div>')+
  tab('طباعة ملصقات الباركود والسعر',form('label','<select multiple required size="7" name="product">'+choices(ps.filter(p=>p.barcode))+'</select>'+field('عدد الملصقات لكل صنف','count',1,'type="number" min="1" max="50" required'),'معاينة الطباعة'))+
  tab('المورّدون وفواتير الشراء',form('supplier',field('اسم المورّد','name','','required maxlength="120"')+field('وسيلة التواصل','contact','','maxlength="160"'),'إضافة مورّد')+
  list(suppliers.map(s=>s.name+' · '+(s.contact||'')))+
  (suppliers.length?form('purchase','<label>المورّد<select name="supplier">'+choices(suppliers)+'</select></label>'+field('رقم الفاتورة','invoice','','required maxlength="80"')+field('القيمة بالدينار','amount','','type="number" min="0.01" step="0.01" required')+field('تاريخ الشراء','purchased',ctx.day(),'type="date" required'),'تسجيل فاتورة دون تغيير المخزون'):'')+
  list((data.purchases||[]).map(x=>x.purchased+' · '+suppliers.find(s=>s.id===x.supplier)?.name+' · '+x.invoice+' · '+money(x.amount))))+
- tab('المكافآت والدفع والاسترجاع',form('options',field('خصم يوم الميلاد % للحساب مرة في السنة','birthday',settings.birthday||0,'required type="number" min="0" max="100" step=".01"')+field('نقاط الإحالة بعد تسليم أول طلب للصديقة','reward',settings.reward||0,'required type="number" min="0" max="10000"')+
+ tab('المكافآت والدفع والاسترجاع',form('options',field('خصم يوم الميلاد % للحساب مرة في السنة','birthday',settings.birthday||0,'required type="number" min="0" max="100" step=".01"')+field('نقاط الإحالة بعد تسليم أول طلب للمستخدم المُحال','reward',settings.reward||0,'required type="number" min="0" max="10000"')+
  '<label>كل ثالث قطعة مجانية من نفس الصنف ضمن أفضل عرض<select multiple size="7" name="trio">'+choices(ps)+'</select></label>'+
  field('اسم CliQ التجاري العلني للتحويل اليدوي. اتركيه فارغاً للتعطيل','cliq',settings.cliq,'maxlength="50"')+'<label>سياسة الاستبدال والاسترجاع المنشورة<textarea name="returns" maxlength="1800">'+esc(settings.returns)+'</textarea></label>'))+
  tab('آخر 100 تعديل للموظفين',list((data.audit||[]).map(x=>new Date(x.at).toLocaleString('ar-JO')+' · '+x.entity+' '+x.action+' · '+(x.object_id||'')+' · '+(x.fields||[]).join(', ')+' · '+x.actor)))+
- tab('نسخ البيانات اليومية','<p>آخر 14 يوماً داخل قاعدة المتجر. تشمل الكتالوج والعمليات والمبالغ دون بيانات اتصال المشترين. احفظي النسخة المنزّلة بمكان آمن.</p>'+form('backup','<select name="day" required>'+days.map(d=>'<option>'+esc(d)+'</option>').join('')+'</select>','تنزيل نسخة JSON'))
+ tab('نسخ البيانات اليومية','<p>آخر 14 يوماً داخل قاعدة المتجر. تشمل الكتالوج والعمليات والمبالغ دون بيانات اتصال المشترين. احفظ النسخة المنزّلة بمكان آمن.</p>'+form('backup','<select name="day" required>'+days.map(d=>'<option>'+esc(d)+'</option>').join('')+'</select>','تنزيل نسخة JSON'))
  const $=s=>root.querySelector(s)
  for(const o of $('[name=trio]').options)o.selected=settings.trio?.includes(o.value)||false
  const plot=()=>{
@@ -72,7 +72,7 @@ export async function operations(ctx,rpc,load){
   out.replaceChildren();rows=[]
   if(!f)return
   try{
-   if(f.size>2000000||!f.name.toLowerCase().endsWith('.xlsx'))throw Error('اختاري ملف xlsx حتى 2 ميجابايت')
+   if(f.size>2000000||!f.name.toLowerCase().endsWith('.xlsx'))throw Error('اختر ملف xlsx حتى 2 ميجابايت')
    const {readSheet}=await import('./vendor/import.js')
    const sheet=await readSheet(f)
    if(counter!==id)return

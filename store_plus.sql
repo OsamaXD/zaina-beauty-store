@@ -236,7 +236,7 @@ begin
   end if;
   return (select jsonb_agg(jsonb_build_object('stars',stars,'body',body,'photo',photo)) from (select * from z_store.reviews where pid=p and approved limit 20)q);
  end if;
- if u is null then raise exception 'سجلي الدخول أولاً'; end if;
+ if u is null then raise exception 'سجّل الدخول أولاً'; end if;
  if op='review' then
   if not exists(select 1 from z_store.sales s join public.orders o on o.id=s.oid join public.order_items i on i.order_id=o.id where s.uid=u and o.order_status='delivered' and i.product_id=p) then raise exception 'التقييم متاح بعد تسليم طلب الحساب';end if;
   insert into z_store.reviews(uid,pid,stars,body,photo) values(u,p,(arg->>'stars')::int,arg->>'body',arg->>'photo')
@@ -270,7 +270,7 @@ begin
   update z_store.rules set first_pct=coalesce((arg->>'first')::numeric,0),bundle_pct=coalesce((arg->>'pct')::numeric,0),
     bundle=array(select distinct v::uuid from jsonb_array_elements_text(arg->'bundle') as t(v)),
     earn=coalesce((arg->>'earn')::integer,0),redeem=coalesce((arg->>'redeem')::integer,0);
-  if exists(select 1 from z_store.rules where bundle_pct>0 and cardinality(bundle)<2) then raise exception 'اختاري منتجين على الأقل';end if;
+  if exists(select 1 from z_store.rules where bundle_pct>0 and cardinality(bundle)<2) then raise exception 'اختر منتجين على الأقل';end if;
  else raise exception 'unknown operation';
  end case;
  return 'true';
