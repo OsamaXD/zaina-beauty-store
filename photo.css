@@ -1,0 +1,8 @@
+.photo-field{grid-column:1/-1;min-width:0;display:grid;gap:8px;padding:14px;border:1px solid #e6d5ce;background:#fffaf7;border-radius:14px;margin-block:8px;color:#593742}
+.photo-field label{display:grid;gap:6px;min-width:0}
+.photo-field input{box-sizing:border-box;width:100%;min-width:0;margin:0;background:white}
+.photo-field input[type=file]::file-selector-button{background:#f6e4df;border:0;border-radius:8px;padding:8px;color:#63273d;margin-inline-end:8px;cursor:pointer}
+.photo-result{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.photo-result img{width:100px;height:100px;object-fit:contain;border-radius:10px;background:white}
+.photo-field .photo-result button{background:white;color:#792b45;border:1px solid #dec3be;padding:8px 12px;min-height:40px;font-size:13px;border-radius:12px}
+.photo-field [hidden],.photo-field small:empty,.photo-result:not(:has(:not([hidden]))){display:none!important}

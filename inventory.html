@@ -1,11 +1,12 @@
-<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ZAINA BEAUTY | المخزون</title><link rel="stylesheet" href="motion.css?v=1"><link rel="stylesheet" href="./inventory.css?v=expiry2"><main><header><h1>إدارة المخزون | ZAINA BEAUTY</h1><a href="./">العودة للمتجر</a><p id="status" role="status"></p></header><section id="login"><form id="auth"><input name="email" type="email" required placeholder="البريد الإلكتروني"><input name="password" type="password" required placeholder="كلمة المرور"><button>دخول المدير</button></form></section><section id="workspace" hidden><button id="logout">خروج</button><button id="refresh">تحديث</button>
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ZAINA BEAUTY | المخزون</title><link rel="stylesheet" href="photo.css"><link rel="stylesheet" href="motion.css?v=1"><link rel="stylesheet" href="./inventory.css?v=expiry2"><main><header><h1>إدارة المخزون | ZAINA BEAUTY</h1><a href="./">العودة للمتجر</a><p id="status" role="status"></p></header><section id="login"><form id="auth"><input name="email" type="email" required placeholder="البريد الإلكتروني"><input name="password" type="password" required placeholder="كلمة المرور"><button>دخول المدير</button></form></section><section id="workspace" hidden><button id="logout">خروج</button><button id="refresh">تحديث</button>
 <details id="controls">
-<summary>الصلاحية والمنتجات المميزة والبنرات والعروض السريعة</summary>
-<label for="toolProduct">منتج واحد لإدارة الصلاحية والعروض</label>
+<summary>الصور والصلاحية والمنتجات المميزة والبنرات والعروض السريعة</summary>
+<label for="toolProduct">منتج واحد لإدارة الصورة والصلاحية والعروض</label>
 <select id="toolProduct"><option value="">اختر المنتج بالاسم أو الباركود</option></select>
-<p>أو اضغط «إدارة العرض والصلاحية» بجانب المنتج. مربعات التحديد للتعديل الجماعي فقط.</p>
+<p>أو اضغط «إدارة الصورة والعرض والصلاحية» بجانب المنتج. مربعات التحديد للتعديل الجماعي فقط.</p>
 <strong id="chosen">لم يتم اختيار منتج</strong>
 <fieldset id="tools" hidden disabled>
+<form id="changePhoto"><fieldset id="photoControls" disabled><div id="editPhoto"></div><button type="submit">حفظ الصورة</button></fieldset></form>
 <p>الصلاحية تشمل آخر يوم بتوقيت عمّان. للدفعات المختلفة سجّل أقرب تاريخ انتهاء.</p>
 <form id="dates"><label>صالح حتى <input type="date" id="expiry" required></label><button type="submit" id="saveExpiry">حفظ الصلاحية</button></form>
 <p id="expiryStatus" role="status"></p>
@@ -18,4 +19,4 @@
 </fieldset>
 </fieldset>
 </details>
-<input id="search" placeholder="الاسم أو الباركود"><select id="company"></select><select id="brand"></select><select id="filter"><option value="">كل المنتجات</option><option value="low">مخزون منخفض (≤5)</option><option value="zero">نفد المخزون</option><option value="hidden">مخفي</option><option value="expired">منتهي الصلاحية</option><option value="unknown">بلا تاريخ صلاحية</option></select><p id="count"></p><div id="rows"></div></section></main><script type="module" src="./inventory.js?v=expiry2"></script></html>
+<input id="search" placeholder="الاسم أو الباركود"><select id="company"></select><select id="brand"></select><select id="filter"><option value="">كل المنتجات</option><option value="low">مخزون منخفض (≤5)</option><option value="zero">نفد المخزون</option><option value="hidden">مخفي</option><option value="expired">منتهي الصلاحية</option><option value="unknown">بلا تاريخ صلاحية</option></select><p id="count"></p><div id="rows"></div></section></main><script type="module" src="./inventory.js?v=photos1"></script></html>
