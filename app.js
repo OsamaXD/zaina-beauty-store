@@ -1,3 +1,4 @@
+import {categoryIcon} from './category-icons.js'
 import {photoField} from './photo.js'
 import {groups,cats,placement,navigation,leafName,categoryFields} from './departments.js?v=3'
 import {enhance} from './enhance.js'
@@ -114,7 +115,7 @@ function toggleFavorite(id,button){
   if(favoritesOnly){renderProducts();if(button?.isConnected===false&&!$('#productDetailModal').classList.contains('show'))$('#catalogTitle').focus({preventScroll:true});}
   syncFavorites();
 }
-let section='all', limit=12, lastQuery=''
+let expanded='', section='all', limit=12, lastQuery=''
 const leafTitle=k=>leafName(k,lang)
 function renderDepartments(available){
   const menu=navigation(available)
@@ -122,33 +123,31 @@ function renderDepartments(available){
   if(!current&&catalogState==='ready')filter='all'
   if(current&&!current.children.includes(section))section='all'
   if(filter==='all')section='all'
-  const html=menu.map(({id,total})=>{
+  const opened=menu.find(item=>item.id===expanded)
+  if(!opened)expanded=''
+  let html=menu.map(({id,total})=>{
     const [ar,en,path]=groups[id]
-    return `<button type="button" data-group="${id}" aria-pressed="${id===filter}">
+    return `<button type="button" data-group="${id}" aria-expanded="${id===expanded}" ${id===expanded?'aria-controls="subcategories"':''}>
       <svg aria-hidden="true" viewBox="0 0 24 24"><path d="${path}"/></svg>
       <strong>${tr(ar,en)}</strong><small>${total} ${tr('منتج',total===1?'product':'products')}</small></button>`
   }).join('')
-  const grid=$('#departments')
-  if(grid.dataset.markup!==html){grid.innerHTML=html;grid.dataset.markup=html}
-  $('#categories').hidden=!menu.length
-  const main=$('#department'), child=$('#subsection')
-  main.setAttribute('aria-label',tr('القسم الرئيسي','Department'))
-  child.setAttribute('aria-label',tr('القسم الفرعي','Subcategory'))
-  main.replaceChildren(new Option(tr('كل الأقسام','All departments'),'all'),...menu.map(({id})=>new Option(tr(...groups[id]),id)))
-  child.replaceChildren(new Option(tr('كل الفئات','All subcategories'),'all'),...(current?.children||[]).map(k=>new Option(leafTitle(k),k)))
-  if(!current){
-    for(const {id,children} of menu){
-      const block=document.createElement('optgroup')
-      block.label=tr(...groups[id])
-      for(const key of children){
-        const option=new Option(leafTitle(key),key)
-        option.dataset.parent=id
-        block.append(option)
-      }
-      child.append(block)
-    }
+  if(opened){
+    const counts=new Map()
+    for(const p of available)if(p.group===expanded)counts.set(p.leaf,(counts.get(p.leaf)||0)+1)
+    const choice=(key,label,count)=>`<button type="button" data-leaf="${esc(key)}" aria-pressed="${filter===expanded&&key===section}"><span class="leaf-icon">${categoryIcon(key,groups[expanded][2])}<small>${count}</small></span><span>${esc(label)}</span></button>`
+    html+=`<div id="subcategories" role="group" aria-labelledby="subheading">
+      <div class="subheading"><h3 id="subheading">${tr(...groups[expanded])}</h3>
+      <button type="button" data-collapse aria-label="${tr('إغلاق الأقسام الفرعية','Close subcategories')}">×</button></div>
+      <div class="suboptions">${choice('all',tr('عرض الكل','View all'),opened.total)}
+      ${opened.children.map(key=>choice(key,leafTitle(key),counts.get(key))).join('')}</div></div>`
   }
-  main.value=filter;child.value=section
+  const grid=$('#departments')
+  if(grid.dataset.markup!==html){
+    const focused=grid.contains(document.activeElement)?document.activeElement.dataset:null
+    grid.innerHTML=html;grid.dataset.markup=html
+    if(focused)[...grid.querySelectorAll('button')].find(b=>b.dataset.group===focused.group&&b.dataset.leaf===focused.leaf)?.focus({preventScroll:true})
+  }
+  $('#categories').hidden=!menu.length
 }
 function productCard(p){
   const name=esc(p.name), brand=esc(p.brand||tr(...groups[p.group])), image=p.image?`<img loading="lazy" decoding="async" src="${esc(p.image)}" alt="${name}">`:`<span>${tr('الصورة غير متوفرة','Image unavailable')}</span>`;
@@ -312,7 +311,7 @@ $('#cartItems').onclick=e=>{
   saveCart();plus.bag();renderCart();const nextBtn=step&&[...$$('[data-cart-qty]')].find(b=>b.dataset.id===step.dataset.id&&b.dataset.cartQty===step.dataset.cartQty);(nextBtn||$('#cartDrawer [data-close]')).focus({preventScroll:true});
 };
 function clearCatalog({keepSearch=false}={}){
-  filter='all';section='all';limit=12;favoritesOnly=false;exactBrand='';
+  expanded='';filter='all';section='all';limit=12;favoritesOnly=false;exactBrand='';
   if(!keepSearch){$('#catalogSearch').value='';$('#headerSearch').value='';}
   $('#catalogSort').value='new';
 }
@@ -325,17 +324,30 @@ function showCatalog(tab='search',focus=false){
 }
 function showFavorites(){clearCatalog();favoritesOnly=true;renderProducts();showCatalog('favorites');}
 $('#favoritesBtn').onclick=showFavorites;$('#mobileFavoritesBtn').onclick=showFavorites;
-$('#department').onchange=e=>{filter=e.target.value;section='all';renderProducts()}
-$('#subsection').onchange=e=>{
-  filter=e.target.selectedOptions[0]?.dataset.parent||filter
-  section=e.target.value
-  renderProducts()
+function toggleDepartment(id){
+  expanded=expanded===id?'':id
+  renderDepartments(products.filter(p=>sellable(p)&&p.stock>0))
+  const card=$('#departments [data-group="'+id+'"]')
+  card?.focus({preventScroll:true})
+  const panel=$('#subcategories')
+  if(panel&&(card.getBoundingClientRect().top<120||panel.getBoundingClientRect().bottom>innerHeight-70)){
+    card.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})
+  }
 }
 $('#departments').onclick=e=>{
-  const button=e.target.closest('[data-group]')
+  const button=e.target.closest('button')
   if(!button)return
-  clearCatalog();filter=button.dataset.group;renderProducts();showCatalog('categories')
+  const {group,leaf}=button.dataset
+  if(group)return toggleDepartment(group)
+  if(button.hasAttribute('data-collapse'))return toggleDepartment(expanded)
+  if(!expanded||!leaf)return
+  const id=expanded
+  clearCatalog();expanded=filter=id;section=leaf
+  renderProducts();showCatalog('categories')
   $('#catalogTitle').focus({preventScroll:true})
+}
+$('#departments').onkeydown=e=>{
+  if(e.key==='Escape'&&expanded){e.stopPropagation();toggleDepartment(expanded)}
 }
 $('#moreItems').onclick=()=>{
   const offset=limit
