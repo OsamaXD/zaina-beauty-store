@@ -1,3 +1,4 @@
+import {groups,titles,placement,navigation} from './departments.js'
 import {enhance} from './enhance.js'
 import {searchScore} from './search.js'
 import {setupMessaging,offerMessage,digits,contactList} from './whatsapp.js?v=1'
@@ -64,7 +65,7 @@ async function fetchProducts(fields,apply){
   for(const row of legacy.data||[])row.expiryUnavailable=true;
   return legacy;
 }
-function productFromDb(p){ return { id:p.id, barcode:p.barcode||'', brand:p.brand||'', name:lang==='en'?(p.name_en||p.name_ar):p.name_ar, name_ar:p.name_ar, name_en:p.name_en, description_ar:p.description_ar||'', description_en:p.description_en||'', benefits_ar:p.benefits_ar||'', benefits_en:p.benefits_en||'', active_ingredients_ar:p.active_ingredients_ar||'', active_ingredients_en:p.active_ingredients_en||'', usage_ar:p.usage_ar||'', usage_en:p.usage_en||'', warnings_ar:p.warnings_ar||'', warnings_en:p.warnings_en||'', skin_type_ar:p.skin_type_ar||'', skin_type_en:p.skin_type_en||'', size_label:p.size_label||'', country_of_origin:p.country_of_origin||'', manufacturer:p.manufacturer||'', cat:p.category, subcategory:p.subcategory||'', price:Number(p.price_jod), image:safeImage(p.image_url), stock:Number(p.stock), active:p.is_active, expiresOn:p.product_expiry?.expires_on||p.product_expiry?.[0]?.expires_on }; }
+function productFromDb(p){ return { ...placement({cat:p.category,subcategory:p.subcategory||'',name_ar:p.name_ar,name_en:p.name_en}), id:p.id, barcode:p.barcode||'', brand:p.brand||'', name:lang==='en'?(p.name_en||p.name_ar):p.name_ar, name_ar:p.name_ar, name_en:p.name_en, description_ar:p.description_ar||'', description_en:p.description_en||'', benefits_ar:p.benefits_ar||'', benefits_en:p.benefits_en||'', active_ingredients_ar:p.active_ingredients_ar||'', active_ingredients_en:p.active_ingredients_en||'', usage_ar:p.usage_ar||'', usage_en:p.usage_en||'', warnings_ar:p.warnings_ar||'', warnings_en:p.warnings_en||'', skin_type_ar:p.skin_type_ar||'', skin_type_en:p.skin_type_en||'', size_label:p.size_label||'', country_of_origin:p.country_of_origin||'', manufacturer:p.manufacturer||'', cat:p.category, subcategory:p.subcategory||'', price:Number(p.price_jod), image:safeImage(p.image_url), stock:Number(p.stock), active:p.is_active, expiresOn:p.product_expiry?.expires_on||p.product_expiry?.[0]?.expires_on }; }
 async function loadPublicSettings(){
   const {data,error}=await supabase.from('store_settings').select('value').eq('key','checkout').maybeSingle();
   if(!error && data?.value){settings.whatsapp_alt=data.value.whatsapp_alt||'';settings.whatsapp=data.value.whatsapp||'';settings.deliveryFee=data.value.delivery_fee_confirmed?Number(data.value.delivery_fee_jod):null;messaging.refresh();plus.alerts();}
@@ -112,15 +113,41 @@ function toggleFavorite(id,button){
   if(favoritesOnly){renderProducts();if(button?.isConnected===false&&!$('#productDetailModal').classList.contains('show'))$('#catalogTitle').focus({preventScroll:true});}
   syncFavorites();
 }
-function renderCategoryArt(){
-  for(const b of $$('.category')){
-    const art=b.querySelector('.category-art'), product=products.find(p=>sellable(p)&&p.stock>0&&p.cat===b.dataset.cat&&p.image);
-    // Avoid displaying intimate-health product packaging in the general navigation.
-    const src=b.dataset.cat==='sexualcare'?'':product?.image||'';
-    if(art.dataset.src===src)continue;
-    art.dataset.src=src;art.querySelector('img')?.remove();art.classList.remove('has-image');
-    if(src){const img=document.createElement('img');img.alt='';img.loading='lazy';img.decoding='async';img.onload=()=>{if(art.dataset.src===src)art.classList.add('has-image')};img.onerror=()=>{img.remove();if(art.dataset.src===src)art.classList.remove('has-image')};img.src=src;art.append(img);}
+let section='all', limit=12, lastQuery=''
+const leafTitle=k=>titles[k]?tr(...titles[k]):catLabel(k)
+function renderDepartments(available){
+  const menu=navigation(available)
+  const current=menu.find(item=>item.id===filter)
+  if(!current&&catalogState==='ready')filter='all'
+  if(current&&!current.children.includes(section))section='all'
+  if(filter==='all')section='all'
+  const html=menu.map(({id,total})=>{
+    const [ar,en,path]=groups[id]
+    return `<button type="button" data-group="${id}" aria-pressed="${id===filter}">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="${path}"/></svg>
+      <strong>${tr(ar,en)}</strong><small>${total} ${tr('منتج',total===1?'product':'products')}</small></button>`
+  }).join('')
+  const grid=$('#departments')
+  if(grid.dataset.markup!==html){grid.innerHTML=html;grid.dataset.markup=html}
+  $('#categories').hidden=!menu.length
+  const main=$('#department'), child=$('#subsection')
+  main.setAttribute('aria-label',tr('القسم الرئيسي','Department'))
+  child.setAttribute('aria-label',tr('القسم الفرعي','Subcategory'))
+  main.replaceChildren(new Option(tr('كل الأقسام','All departments'),'all'),...menu.map(({id})=>new Option(tr(...groups[id]),id)))
+  child.replaceChildren(new Option(tr('كل الفئات','All subcategories'),'all'),...(current?.children||[]).map(k=>new Option(leafTitle(k),k)))
+  if(!current){
+    for(const {id,children} of menu){
+      const block=document.createElement('optgroup')
+      block.label=tr(...groups[id])
+      for(const key of children){
+        const option=new Option(leafTitle(key),key)
+        option.dataset.parent=id
+        block.append(option)
+      }
+      child.append(block)
+    }
   }
+  main.value=filter;child.value=section
 }
 function productCard(p){
   const name=esc(p.name), brand=esc(p.brand||catLabel(p.cat)), image=p.image?`<img loading="lazy" decoding="async" src="${esc(p.image)}" alt="${name}">`:`<span>${tr('الصورة غير متوفرة','Image unavailable')}</span>`;
@@ -130,19 +157,23 @@ function productCard(p){
 function renderProducts(){
   const q=$('#catalogSearch').value.trim().toLowerCase();
   const sort=$('#catalogSort').value;
-  let list=products.filter(p=>sellable(p)&&(filter==='all'||p.cat===filter)&&p.stock>0&&(!favoritesOnly||favorites.has(p.id))&&(exactBrand?brandKey(p.brand)===exactBrand:!q||searchScore(p,q)>0));
+  const available=products.filter(p=>sellable(p)&&p.stock>0)
+  renderDepartments(available)
+  const query=JSON.stringify([q,sort,filter,section,favoritesOnly,exactBrand])
+  if(query!==lastQuery){limit=12;lastQuery=query}
+  let list=available.filter(p=>(filter==='all'||p.group===filter)&&(section==='all'||p.leaf===section)&&(!favoritesOnly||favorites.has(p.id))&&(exactBrand?brandKey(p.brand)===exactBrand:!q||searchScore(p,q)>0));
   if(q&&!exactBrand&&sort==='new')list.sort((a,b)=>searchScore(b,q)-searchScore(a,q))
   if(sort==='low')list.sort((a,b)=>shownPrice(a)-shownPrice(b));
   if(sort==='high')list.sort((a,b)=>shownPrice(b)-shownPrice(a));
-  $('#catalogTitle').textContent=exactBrand?$('#catalogSearch').value:favoritesOnly?tr('المفضلة','Saved products'):filter==='all'?tr('تسوقي المنتجات','Shop products'):catLabel(filter);
+  $('#catalogTitle').textContent=exactBrand?$('#catalogSearch').value:favoritesOnly?tr('المفضلة','Saved products'):filter==='all'?tr('تسوقي المنتجات','Shop products'):section==='all'?tr(...groups[filter]):leafTitle(section);
   $('#catalogTitle').tabIndex=-1;
   $('#productCount').textContent=catalogState==='ready'?tr(list.length+' منتج',list.length+' products'):'';
   $('#allProducts').hidden=!q&&filter==='all'&&sort==='new'&&!favoritesOnly;
   $('#allProducts').textContent=favoritesOnly?tr('عرض جميع المنتجات','Browse all products'):tr('مسح التصفية','Clear filters');
-  $$('#filters button').forEach(b=>{const selected=b.dataset.filter===filter;b.classList.toggle('active',selected);b.setAttribute('aria-pressed',String(selected));});
-  $$('.category').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.cat===filter&&!favoritesOnly)));
-  $('#productGrid').innerHTML=catalogState==='loading'?`<div class="empty-products" role="status">${tr('جارٍ تحميل المنتجات…','Loading products…')}</div>`:catalogState==='error'?`<div class="empty-products" role="status"><p>${tr('تعذر تحميل المنتجات حالياً. حاولي مرة أخرى.','Products could not load. Please try again.')}</p><button type="button" id="retryCatalog">${tr('إعادة المحاولة','Try again')}</button></div>`:list.length?list.map(productCard).join(''):`<div class="empty-products">${favoritesOnly?tr('لا توجد منتجات محفوظة مطابقة. اضغطي على القلب لحفظ منتجاتك.','No matching saved products. Tap a heart to save a product.'):tr('لا توجد منتجات مطابقة حالياً.','No matching products available.')}</div>`;
-  enhanced.render();updateTimers();renderShowcase(!q&&filter==='all'&&!favoritesOnly&&sort==='new');renderCategoryArt();syncFavorites();plus.discover(catalogState==='ready'&&!q&&filter==='all'&&!favoritesOnly&&sort==='new');
+  $('#moreItems').hidden=catalogState!=='ready'||list.length<=limit
+  $('#moreItems').textContent=tr('عرض المزيد','Show more')
+  $('#productGrid').innerHTML=catalogState==='loading'?`<div class="empty-products" role="status">${tr('جارٍ تحميل المنتجات…','Loading products…')}</div>`:catalogState==='error'?`<div class="empty-products" role="status"><p>${tr('تعذر تحميل المنتجات حالياً. حاولي مرة أخرى.','Products could not load. Please try again.')}</p><button type="button" id="retryCatalog">${tr('إعادة المحاولة','Try again')}</button></div>`:list.length?list.slice(0,limit).map(productCard).join(''):`<div class="empty-products">${favoritesOnly?tr('لا توجد منتجات محفوظة مطابقة. اضغطي على القلب لحفظ منتجاتك.','No matching saved products. Tap a heart to save a product.'):tr('لا توجد منتجات مطابقة حالياً.','No matching products available.')}</div>`;
+  enhanced.render();updateTimers();renderShowcase(!q&&filter==='all'&&!favoritesOnly&&sort==='new');syncFavorites();plus.discover(catalogState==='ready'&&!q&&filter==='all'&&!favoritesOnly&&sort==='new');
 }
 function renderCart(){
   const count=cart.reduce((a,x)=>a+x.qty,0), total=cart.reduce((a,x)=>{const product=products.find(p=>p.id===x.id);return a+(product?shownPrice(product):x.price)*x.qty},0);
@@ -240,7 +271,7 @@ function openProductDetails(p){
   if(!modal.classList.contains('show'))detailReturnFocus=document.activeElement;
   enhanced.meta(p);activeDetailId=p.id;detailQuantity=1;plus.details(p);
   $('#detailImage').innerHTML=p.image?`<img src="${esc(p.image)}" alt="${esc(p.name)}">`:`<span>${tr('الصورة غير متوفرة','Image unavailable')}</span>`;
-  $('#detailCategory').textContent=p.cat==='skincare'?'':catLabel(p.cat);$('#detailSubcategory').textContent=p.subcategory||'';
+  $('#detailCategory').textContent=tr(...groups[p.group]);$('#detailSubcategory').textContent=leafTitle(p.leaf);
   $('#detailBrand').textContent=p.brand||'';$('#detailBrand').hidden=!p.brand;
   $('#detailName').textContent=p.name;
   $('#detailFacts').innerHTML=[p.size_label,detailValue(p,'skin_type')].filter(Boolean).map(v=>`<span>${esc(v)}</span>`).join('');syncFavorites();
@@ -251,7 +282,7 @@ function openProductDetails(p){
   const detailFields=[['benefits','الفوائد','Benefits',''],['active_ingredients','المكونات الفعالة','Key ingredients','detail-ingredients'],['usage','طريقة الاستخدام','How to use',''],['warnings','التحذيرات','Precautions','detail-warnings']];
   const metadata=[[tr('الحجم','Size'),p.size_label],[tr('نوع البشرة / الملاءمة','Skin type / suitability'),detailValue(p,'skin_type')],[tr('الشركة المصنّعة','Manufacturer'),p.manufacturer],[tr('بلد المنشأ','Country of origin'),p.country_of_origin]].filter(x=>x[1]);
   $('#detailInformation').innerHTML=detailFields.map(([key,ar,en,cls])=>{const value=detailValue(p,key);return value?`<details class="detail-info-block ${cls}"><summary>${tr(ar,en)}</summary><p>${esc(value)}</p></details>`:''}).join('')+(metadata.length?`<details class="detail-info-block detail-meta"><summary>${tr('معلومات المنتج','Product information')}</summary><dl>${metadata.map(([label,value])=>`<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl></details>`:'');
-  const related=products.filter(x=>x.id!==p.id&&sellable(x)&&x.stock>0&&x.cat===p.cat).slice(0,4);
+  const related=products.filter(x=>x.id!==p.id&&sellable(x)&&x.stock>0&&x.cat===p.cat).sort((a,b)=>Number(b.leaf===p.leaf)-Number(a.leaf===p.leaf)).slice(0,4);
   $('#relatedSection').hidden=!related.length;
   $('#relatedProducts').innerHTML=related.map(productCard).join('');
   $('#detailQuantity').textContent='1';$('#detailFeedback').textContent='';
@@ -279,7 +310,7 @@ $('#cartItems').onclick=e=>{
   saveCart();plus.bag();renderCart();const nextBtn=step&&[...$$('[data-cart-qty]')].find(b=>b.dataset.id===step.dataset.id&&b.dataset.cartQty===step.dataset.cartQty);(nextBtn||$('#cartDrawer [data-close]')).focus({preventScroll:true});
 };
 function clearCatalog({keepSearch=false}={}){
-  filter='all';favoritesOnly=false;exactBrand='';
+  filter='all';section='all';limit=12;favoritesOnly=false;exactBrand='';
   if(!keepSearch){$('#catalogSearch').value='';$('#headerSearch').value='';}
   $('#catalogSort').value='new';
 }
@@ -292,8 +323,23 @@ function showCatalog(tab='search',focus=false){
 }
 function showFavorites(){clearCatalog();favoritesOnly=true;renderProducts();showCatalog('favorites');}
 $('#favoritesBtn').onclick=showFavorites;$('#mobileFavoritesBtn').onclick=showFavorites;
-$('#filters').onclick=e=>{const b=e.target.closest('[data-filter]');if(!b)return;filter=b.dataset.filter;renderProducts();};
-$$('.category').forEach(b=>b.onclick=()=>{clearCatalog();filter=b.dataset.cat;renderProducts();showCatalog('categories');});
+$('#department').onchange=e=>{filter=e.target.value;section='all';renderProducts()}
+$('#subsection').onchange=e=>{
+  filter=e.target.selectedOptions[0]?.dataset.parent||filter
+  section=e.target.value
+  renderProducts()
+}
+$('#departments').onclick=e=>{
+  const button=e.target.closest('[data-group]')
+  if(!button)return
+  clearCatalog();filter=button.dataset.group;renderProducts();showCatalog('categories')
+  $('#catalogTitle').focus({preventScroll:true})
+}
+$('#moreItems').onclick=()=>{
+  const offset=limit
+  limit+=12;renderProducts()
+  $('#productGrid').children[offset]?.querySelector('.product-title')?.focus({preventScroll:true})
+}
 function resetProductForm(){ $('#productForm').reset(); $('#pEditId').value=''; $('#pBarcode').value=''; $('#pStock').value=0; $('#productSubmit').textContent='إضافة المنتج'; $('#cancelProductEdit').hidden=true; $('#aiAutofillStatus').textContent='أدخل اسم المنتج، ويمكنك إضافة الباركود والشركة والحجم للحصول على نتائج أدق.'; }
 $('#cancelProductEdit').onclick=resetProductForm;
 function barcodeMessage(message,type='info'){const el=$('#barcodeFeedback');if(el){el.textContent=message;el.className='barcode-feedback '+type}}

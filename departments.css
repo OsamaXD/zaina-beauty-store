@@ -1,0 +1,20 @@
+#departments{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+#departments button{background:linear-gradient(145deg,#fffdfb,#fbeeee);border:1px solid #efdcd5;border-radius:18px;display:grid;justify-items:center;align-content:center;gap:4px;padding:18px 5px;color:#552b39;cursor:pointer}
+#departments button:nth-child(even){background:linear-gradient(145deg,#fffdfb,#f8efe3)}
+#departments button:is(:hover,[aria-pressed=true]){border-color:#bc8c73;background:#fae6e8}
+#departments svg{width:30px;height:30px;stroke:#923b56;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;margin-bottom:5px}
+#departments strong{font-size:15px;line-height:1.45}
+#departments small{color:#775f57;font-size:12px}
+#filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 18px}
+#filters select{font:inherit;font-size:14px;min-height:44px;border:1px solid #ead7cc;background:#fffbf7;color:#602e42;border-radius:13px;width:100%;padding:6px 12px;text-overflow:ellipsis}
+#filters select:disabled{opacity:.65}
+#moreItems:not([hidden]){display:block;margin:24px auto;padding:11px 34px;background:#fff7f5;border-radius:30px;color:#762746;border:1px solid #ddb9b4;cursor:pointer}
+@media(max-width:950px){#departments{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}}
+@media(max-width:600px){
+ #departments button{padding:12px 2px;gap:2px;border-radius:14px}
+ #departments strong,#filters select{font-size:12px}
+ #departments svg{height:24px;width:24px}
+ #departments small{font-size:11px}
+ #filters select{padding-inline:5px}
+}
+@media(max-width:359px){#departments{grid-template-columns:repeat(2,minmax(0,1fr))}}
