@@ -1,4 +1,4 @@
-import {brandShelf,stockAlerts,companion} from './shopping.js?v=2'
+import {brandShelf,stockAlerts,companion} from './shopping.js?v=3'
 export function storePlus(ctx){
  const {customerDb,supabase,esc,tr,money,shownPrice,sellable,products,cart,orders,statusMap}=ctx
  const $=s=>document.querySelector(s),root=$('#discover'),extra=$('#extras'),panel=$('#reports')
@@ -72,7 +72,7 @@ export function storePlus(ctx){
     const f=new FormData(e.target),skin=[/جاف|dry/i,/دهني|oily/i,/مختلط|combination/i,/عادي|normal/i][+f.get('skin')]
     const suitable=stock().filter(p=>{
      const type=p.skin_type_ar+' '+p.skin_type_en
-     return p.cat==='skincare'&&(skin.test(type)||/جميع|كل أنواع|all skin/i.test(type))&&(!f.get('sensitive')||/حساس|sensitive/i.test(type))
+     return (p.leaf==='skincare'||p.cat==='beauty')&&(skin.test(type)||/جميع|كل أنواع|all skin/i.test(type))&&(!f.get('sensitive')||/حساس|sensitive/i.test(type))
     })
     const steps=[/غسول|cleanser/i,/مرطب|moisturi/i,/واقي شمس|sunscreen|spf/i]
     const a=[...new Set(steps.map(re=>suitable.find(p=>re.test([p.name_ar,p.name_en,p.subcategory].join(' ')))).filter(Boolean))]

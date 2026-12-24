@@ -45,7 +45,7 @@ const pairs=[
 export function companion(product,available,cart){
  const info=p=>[p.name_ar,p.name_en,p.subcategory].join(' ').toLowerCase()
  const source=info(product),brand=brandKey(product.brand)
- const candidates=available.filter(p=>p.id!==product.id&&p.cat===product.cat)
+ const candidates=available.filter(p=>p.id!==product.id&&(p.group||p.cat)===(product.group||product.cat))
  let best,top=0
  for(const p of candidates){
   const other=info(p)

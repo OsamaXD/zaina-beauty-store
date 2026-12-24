@@ -7,6 +7,7 @@ export const groups = {
   private:['العناية الحميمة','Intimate care','M12 22S4 18 4 11V5l8-3 8 3v6q0 7-8 11ZM12 15l-3-3c-3-3 1-6 3-3 2-3 6 0 3 3Z'],
   family:['الطفل والمنزل','Baby & home','M2 11 12 3l10 8M5 9v12h14V9M9 21v-7h6v7']
 }
+export const cats = { skincare:['العناية بالبشرة','Skincare'], haircare:['العناية بالشعر','Hair care'], supplements:['الفيتامينات والمكملات','Vitamins & supplements'], baby:['الأم والطفل','Mother & baby'], medical:['أجهزة طبية','Medical devices'], personal:['النظافة الشخصية','Personal hygiene'], bodycare:['العناية بالجسم','Body care'], makeup:['المكياج والجمال','Makeup & beauty'], wellness:['كريمات العضلات والمفاصل','Muscle & Joint Creams'], sexualcare:['العناية الجنسية','Sexual Care'], oralcare:['العناية بالأسنان والفم','Oral Care'], shaving:['الحلاقة وإزالة الشعر','Shaving & Hair Removal'], pestcontrol:['مكافحة الحشرات والقوارض','Pest Control'], healthysnacks:['وجبات خفيفة ومحليات','Snacks & Sweeteners'], throatcare:['العناية بالحلق والاستحلاب','Throat Care & Lozenges'], woundcare:['العناية بالجروح واللصقات','Wound Care & Bandages'], lipcare:['العناية بالشفاه','Lip Care'], nailcare:['العناية بالأظافر','Nail Care'] };
 const sections = {
   beauty:['skincare','haircare','bodycare','personal','makeup','lipcare','nailcare','shaving'],
   dental:['paste','rinse','white','gumcare','denture','oralcare'],
@@ -56,7 +57,17 @@ function classify(p){
   }
   return Object.hasOwn(parent,p.cat)?p.cat:'other'
 }
+const clean=value=>String(value||'').normalize('NFC').trim().replace(/\s+/g,' ')
+export function leafName(key,lang='ar'){
+  if(key.includes(':'))return key.slice(key.indexOf(':')+1)
+  return (titles[key]||cats[key])[lang==='en'?1:0]
+}
 export function placement(p){
+  if(Object.hasOwn(groups,p.cat)){
+    const name=clean(p.subcategory)
+    const match=sections[p.cat].find(key=>(titles[key]||cats[key]).some(label=>label.toLowerCase()===name.toLowerCase()))
+    return {group:p.cat,leaf:match||p.cat+':'+name}
+  }
   const leaf=classify(p)
   return {leaf,group:parent[leaf]}
 }
@@ -64,7 +75,42 @@ export function navigation(products){
   const counts=new Map()
   for(const {leaf} of products) counts.set(leaf,(counts.get(leaf)||0)+1)
   return Object.entries(sections).map(([id,keys])=>{
-    const children=keys.filter(key=>counts.has(key))
+    const custom=[...counts.keys()].filter(k=>k.startsWith(id+':')).sort((a,b)=>a.localeCompare(b,'ar'))
+    const children=keys.filter(key=>counts.has(key)).concat(custom)
     return {id,children,total:children.reduce((n,key)=>n+counts.get(key),0)}
   }).filter(item=>item.total)
+}
+
+export function categoryFields(main,sub,products){
+  main.replaceChildren(...Object.entries(groups).map(([id,[label]])=>new Option(label,id)))
+  const list=document.createElement('datalist')
+  list.id=sub.id+'Hints'
+  sub.setAttribute('list',list.id)
+  sub.after(list)
+  let original
+  function refresh(){
+    const names=new Set(sections[main.value].map(k=>leafName(k)))
+    for(const p of products())if(p.group===main.value)names.add(leafName(p.leaf))
+    list.replaceChildren(...Array.from(names,name=>new Option(name,name)))
+  }
+  function edit(p){
+    original=p
+    main.value=p?.group||'beauty'
+    sub.value=p?leafName(p.leaf):''
+    refresh()
+  }
+  main.onchange=()=>{sub.value='';refresh()}
+  function values(){
+    const category=main.value
+    const name=clean(sub.value)
+    const existing=Array.from(list.options).find(option=>option.value.toLowerCase()===name.toLowerCase())
+    const subcategory=existing?.value||name
+    // Keep legacy product metadata intact when only price, image or stock changes.
+    if(original&&original.group===category&&leafName(original.leaf)===subcategory){
+      return {category:original.cat,subcategory:original.subcategory||null}
+    }
+    return {category,subcategory}
+  }
+  edit()
+  return {edit,refresh,values}
 }
