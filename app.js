@@ -1,4 +1,4 @@
-import {groups,titles,placement,navigation} from './departments.js'
+import {groups,titles,placement,navigation} from './departments.js?v=2'
 import {enhance} from './enhance.js'
 import {searchScore} from './search.js'
 import {setupMessaging,offerMessage,digits,contactList} from './whatsapp.js?v=1'
@@ -29,7 +29,7 @@ function readCart(){
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 let exactBrand=''
 let products = [], promotions = [], promoRedemptions = [], cart = readCart(), orders = [], settings = { whatsapp: '', deliveryFee: null }, filter = 'all', lang = 'ar', adminSession = null;
-const cats = { skincare:['العناية بالبشرة','Skincare'], haircare:['العناية بالشعر','Hair care'], supplements:['الفيتامينات والمكملات','Vitamins & supplements'], baby:['الأم والطفل','Mother & baby'], medical:['المستلزمات الطبية','Medical essentials'], personal:['النظافة الشخصية','Personal hygiene'], bodycare:['العناية بالجسم','Body care'], makeup:['المكياج والجمال','Makeup & beauty'], wellness:['كريمات العضلات والمفاصل','Muscle & Joint Creams'], sexualcare:['العناية الجنسية','Sexual Care'], oralcare:['العناية بالأسنان والفم','Oral Care'], shaving:['الحلاقة وإزالة الشعر','Shaving & Hair Removal'], pestcontrol:['مكافحة الحشرات والقوارض','Pest Control'], healthysnacks:['وجبات خفيفة ومحليات','Snacks & Sweeteners'], throatcare:['العناية بالحلق والاستحلاب','Throat Care & Lozenges'], woundcare:['العناية بالجروح واللصقات','Wound Care & Bandages'], lipcare:['العناية بالشفاه','Lip Care'], nailcare:['العناية بالأظافر','Nail Care'] };
+const cats = { skincare:['العناية بالبشرة','Skincare'], haircare:['العناية بالشعر','Hair care'], supplements:['الفيتامينات والمكملات','Vitamins & supplements'], baby:['الأم والطفل','Mother & baby'], medical:['أجهزة طبية','Medical devices'], personal:['النظافة الشخصية','Personal hygiene'], bodycare:['العناية بالجسم','Body care'], makeup:['المكياج والجمال','Makeup & beauty'], wellness:['كريمات العضلات والمفاصل','Muscle & Joint Creams'], sexualcare:['العناية الجنسية','Sexual Care'], oralcare:['العناية بالأسنان والفم','Oral Care'], shaving:['الحلاقة وإزالة الشعر','Shaving & Hair Removal'], pestcontrol:['مكافحة الحشرات والقوارض','Pest Control'], healthysnacks:['وجبات خفيفة ومحليات','Snacks & Sweeteners'], throatcare:['العناية بالحلق والاستحلاب','Throat Care & Lozenges'], woundcare:['العناية بالجروح واللصقات','Wound Care & Bandages'], lipcare:['العناية بالشفاه','Lip Care'], nailcare:['العناية بالأظافر','Nail Care'] };
 const catLabel = key => (cats[key]||['',''])[lang==='en'?1:0];
 const statusMap = { new:'جديد', preparing:'قيد التجهيز', ready:'جاهز للتوصيل', out_for_delivery:'خرج للتوصيل', delivered:'تم التسليم', cancelled:'ملغي' };
 const reverseStatus = Object.fromEntries(Object.entries(statusMap).map(([k,v]) => [v,k]));
@@ -150,7 +150,7 @@ function renderDepartments(available){
   main.value=filter;child.value=section
 }
 function productCard(p){
-  const name=esc(p.name), brand=esc(p.brand||catLabel(p.cat)), image=p.image?`<img loading="lazy" decoding="async" src="${esc(p.image)}" alt="${name}">`:`<span>${tr('الصورة غير متوفرة','Image unavailable')}</span>`;
+  const name=esc(p.name), brand=esc(p.brand||catLabel(p.cat==='throatcare'?'oralcare':p.cat)), image=p.image?`<img loading="lazy" decoding="async" src="${esc(p.image)}" alt="${name}">`:`<span>${tr('الصورة غير متوفرة','Image unavailable')}</span>`;
   const saved=favorites.has(p.id);
   return `<article class="product product-clickable" data-view="${esc(p.id)}"><div class="product-art">${productPromotions(p).some(x=>x.show_badge!==false)?`<span class="special-offer-badge">${tr('عرض خاص','Special offer')}</span>`:''}${image}</div><button class="favorite-toggle" type="button" data-favorite="${esc(p.id)}" aria-label="${favoriteLabel(saved)}" aria-pressed="${saved}">${heartIcon}</button><small class="product-brand">${brand}</small><h3><a class="product-title" href="/?product=${esc(p.id)}">${name}</a></h3>${p.size_label?`<span class="product-size">${esc(p.size_label)}</span>`:''}${enhanced.card(p)}<div class="price">${priceMarkup(p)}</div><button type="button" class="add" data-add="${esc(p.id)}">${tr('أضف إلى السلة +','Add to bag +')}</button></article>`;
 }

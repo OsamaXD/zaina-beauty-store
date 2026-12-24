@@ -2,7 +2,7 @@
 export const groups = {
   beauty:['الجمال والعناية','Beauty & care','M12 21C2 16 4 8 4 8s5 0 8 6c3-6 8-6 8-6s2 8-8 13ZM9 9q0-3 3-6 3 3 3 6'],
   dental:['الفم والأسنان','Oral care','M12 5C3 0 2 8 5 13c1 2 1 8 4 8 2 0 1-7 3-7s1 7 3 7c3 0 3-6 4-8 3-5 2-13-7-8Zm0 0 3 1'],
-  health:['الصحة والطب','Health','M5 5h14q2 0 2 2v12H3V7q0-2 2-2Zm4 0V3h6v2m-3 4v7m-3.5-3.5h7'],
+  health:['مستلزمات طبية','Medical supplies','M5 5h14q2 0 2 2v12H3V7q0-2 2-2Zm4 0V3h6v2m-3 4v7m-3.5-3.5h7'],
   food:['الغذاء والمكملات','Nutrition','M12 20C2 18 3 7 7 7q2-1 5 1 3-2 5-1c5 1 4 12-5 13Zm0-12q0-6 6-6-1 4-6 4M9 3l3 5'],
   private:['العناية الحميمة','Intimate care','M12 22S4 18 4 11V5l8-3 8 3v6q0 7-8 11ZM12 15l-3-3c-3-3 1-6 3-3 2-3 6 0 3 3Z'],
   family:['الطفل والمنزل','Baby & home','M2 11 12 3l10 8M5 9v12h14V9M9 21v-7h6v7']
@@ -10,7 +10,7 @@ export const groups = {
 const sections = {
   beauty:['skincare','haircare','bodycare','personal','makeup','lipcare','nailcare','shaving'],
   dental:['paste','rinse','white','gumcare','denture','oralcare'],
-  health:['medical','sanitize','wellness','throatcare','woundcare'],
+  health:['medical','sanitize','wellness','woundcare'],
   food:['healthysnacks','drinks','sports','supplements'],
   private:['hygiene','protection','gel','sexualcare'],
   family:['baby','pestcontrol','other']
@@ -30,6 +30,7 @@ function classify(p){
   const name=[p.name_ar,p.name_en].join(' ').toLowerCase()
   const info=sub+' '+name
   switch(p.cat){
+    case 'throatcare':return 'oralcare'
     case 'oralcare':
       if(/ulcer|gingival gel|تقرح|afta/.test(info))return 'gumcare'
       if(/adhesive|denture|أطقم/.test(info))return 'denture'
