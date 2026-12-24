@@ -4,7 +4,7 @@ revoke all on z_store.catalog_version from public,anon,authenticated;
 insert into z_store.catalog_version(id) values(true);
 create function z_store.catalog_changed() returns trigger language plpgsql security definer set search_path='' as $$
 begin
- update z_store.catalog_version set tag=gen_random_uuid();
+ update z_store.catalog_version set tag=gen_random_uuid() where id = true;
  return null;
 end $$;
 revoke all on function z_store.catalog_changed() from public,anon,authenticated;
