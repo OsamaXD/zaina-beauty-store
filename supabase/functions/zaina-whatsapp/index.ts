@@ -1,6 +1,6 @@
 // Meta GET verification and signed webhooks share this endpoint with the internal scheduler.
 const env=(key:string)=>Deno.env.get(key)||''
-const storeNumbers=new Set(['962775566206','962791420493'])
+const storeNumbers=new Set(['962775566206'])
 const senderIds=(env('WA_PHONE_IDS')).split(',').filter(id=>/^\d+$/.test(id))
 const secret=env('WA_APP_SECRET'),verify=env('WA_VERIFY_TOKEN'),access=env('WA_ACCESS_TOKEN')
 const template=env('WA_MARKETING_TEMPLATE'),version=env('WA_GRAPH_VERSION')
