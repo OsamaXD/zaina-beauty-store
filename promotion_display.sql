@@ -3,7 +3,7 @@ alter table public.promotions
   add column if not exists show_banner boolean not null default false;
 notify pgrst, 'reload schema';
 alter table public.promotions add column if not exists whatsapp_campaign boolean not null default false;
-update public.store_settings set value=value||'{"whatsapp":"962775566206","whatsapp_alt":"962791420493"}'::jsonb,updated_at=now() where key='checkout';
+update public.store_settings set value=value||'{"whatsapp":"962775566206"}'::jsonb,updated_at=now() where key='checkout';
 
 create table z_store.wa_consent (
  recipient text primary key check(recipient ~ '^[1-9][0-9]{7,14}$'),
