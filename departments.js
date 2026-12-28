@@ -58,13 +58,47 @@ function classify(p){
   return Object.hasOwn(parent,p.cat)?p.cat:'other'
 }
 const clean=value=>String(value||'').normalize('NFC').trim().replace(/\s+/g,' ')
+// Keep manual inventory names stable across language changes and edits.
+const translations = [
+  ['صحة الدماغ والأعصاب','Brain and nerves','brain & nerves'],
+  ['صحة القلب والأوعية الدموية','Cardiovascular health','cardiovascular'],
+  ['اللياقة البدنية','Fitness','gym'],
+  ['الالتهابات','Inflammation'],
+  ['مكملات الحديد','Iron supplements'],
+  ['مكملات المفاصل','Joint supplements'],
+  ['لصقات الأنف للتنفس','Nasal strips','breathing nose plaster'],
+  ['موازين الحرارة الرقمية','Digital thermometers','digital thermometer'],
+  ['مصححات الأذن','Ear correctors'],
+  ['سدادات الأذن','Earplugs','ear plugs'],
+  ['محاليل العدسات اللاصقة','Contact lens solutions','eye lenses water'],
+  ['بطاريات سماعات الأذن الطبية','Hearing aid batteries'],
+  ['إبر وخز الإصبع','Lancets'],
+  ['بطاريات الليثيوم','Lithium batteries','lithium battery'],
+  ['لصقات تخفيف الألم','Pain relief patches','pain plaster'],
+  ['اختبارات الحمل والإباضة','Pregnancy and ovulation tests','pregnancy test device']
+]
+const labels=new Map()
+for(const pair of translations)for(const alias of pair)labels.set(alias.toLowerCase(),pair)
+const translated=new Map()
+const manualKey=(group,name)=>group+':'+clean(name).toLowerCase()
+function manualLabels(name,group){
+  const stored=translated.get(manualKey(group,name))
+  if(stored)return stored
+  const parts=name.split('|').map(clean)
+  if(parts.length===2&&parts.every(Boolean))return /[ء-ي]/.test(parts[0])?parts:parts.reverse()
+  return labels.get(name.toLowerCase())||[name,name]
+}
 export function leafName(key,lang='ar'){
-  if(key.includes(':'))return key.slice(key.indexOf(':')+1)
-  return (titles[key]||cats[key])[lang==='en'?1:0]
+  const pair=key.includes(':')?manualLabels(key.slice(key.indexOf(':')+1),key.split(':')[0]):titles[key]||cats[key]
+  return pair[lang==='en'?1:0]
 }
 export function placement(p){
   if(Object.hasOwn(groups,p.cat)){
     const name=clean(p.subcategory)
+    if(p.subcategory_translation){
+      const pair=[name,p.subcategory_translation]
+      translated.set(manualKey(p.cat,name),/[ء-ي]/.test(name)?pair:pair.reverse())
+    }
     const match=sections[p.cat].find(key=>(titles[key]||cats[key]).some(label=>label.toLowerCase()===name.toLowerCase()))
     return {group:p.cat,leaf:match||p.cat+':'+name}
   }
@@ -88,9 +122,16 @@ export function categoryFields(main,sub,products){
   sub.setAttribute('list',list.id)
   sub.after(list)
   let original
+  const savedNames=new Map()
   function refresh(){
     const names=new Set(sections[main.value].map(k=>leafName(k)))
-    for(const p of products())if(p.group===main.value)names.add(leafName(p.leaf))
+    savedNames.clear()
+    for(const p of products())if(p.group===main.value){
+      names.add(leafName(p.leaf))
+      if(p.leaf.includes(':')){
+        for(const label of manualLabels(clean(p.subcategory),main.value))savedNames.set(label.toLowerCase(),p.subcategory)
+      }
+    }
     list.replaceChildren(...Array.from(names,name=>new Option(name,name)))
   }
   function edit(p){
@@ -109,8 +150,41 @@ export function categoryFields(main,sub,products){
     if(original&&original.group===category&&leafName(original.leaf)===subcategory){
       return {category:original.cat,subcategory:original.subcategory||null}
     }
-    return {category,subcategory}
+    return {category,subcategory:savedNames.get(subcategory.toLowerCase())||subcategory}
   }
   edit()
   return {edit,refresh,values}
+}
+
+// Translate only unfamiliar manual names. The original category remains the filter key.
+export async function translateCategory(db,fields){
+  const {category,subcategory}=fields
+  if(!Object.hasOwn(groups,category)||!subcategory)return {}
+  const name=clean(subcategory)
+  const known=translated.get(manualKey(category,name))
+  if(known)return {subcategory_translation:known[/[ء-ي]/.test(name)?1:0]}
+  const leaf=placement({cat:category,subcategory:name}).leaf
+  if(!leaf.includes(':')||leafName(leaf,'ar')!==leafName(leaf,'en'))return {subcategory_translation:null}
+  try{
+    const {data,error}=await db.functions.invoke('category-translation',{
+      body:{group:category,label:name},signal:AbortSignal.timeout(14000)
+    })
+    if(!error&&data?.translation)return {subcategory_translation:data.translation}
+  }catch{}
+  return {subcategory_translation:null,pendingTranslation:true}
+}
+
+export async function retryCategories(db,rows){
+  const pending=new Map()
+  for(const row of rows){
+    if(!Object.hasOwn(groups,row.category)||!row.subcategory||row.subcategory_translation)continue
+    const k=placement({cat:row.category,subcategory:row.subcategory}).leaf
+    if(k.includes(':')&&leafName(k,'ar')===leafName(k,'en'))pending.set(k,row)
+  }
+  for(const row of pending.values()){
+    const result=await translateCategory(db,row)
+    if(!result.subcategory_translation)continue
+    await db.from('products').update({subcategory_translation:result.subcategory_translation})
+      .eq('category',row.category).eq('subcategory',row.subcategory).is('subcategory_translation',null)
+  }
 }
