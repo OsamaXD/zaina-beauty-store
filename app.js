@@ -170,9 +170,10 @@ function renderProducts(){
   $('#productCount').textContent=catalogState==='ready'?tr(list.length+' منتج',list.length+' products'):'';
   $('#allProducts').hidden=!q&&filter==='all'&&sort==='new'&&!favoritesOnly;
   $('#allProducts').textContent=favoritesOnly?tr('عرض جميع المنتجات','Browse all products'):tr('مسح التصفية','Clear filters');
-  $('#moreItems').hidden=catalogState!=='ready'||list.length<=limit
+  const visible=filter!=='all'&&section==='all'?list:list.slice(0,limit)
+  $('#moreItems').hidden=catalogState!=='ready'||list.length<=visible.length
   $('#moreItems').textContent=tr('عرض المزيد','Show more')
-  $('#productGrid').innerHTML=catalogState==='loading'?`<div class="empty-products" role="status">${tr('جارٍ تحميل المنتجات…','Loading products…')}</div>`:catalogState==='error'?`<div class="empty-products" role="status"><p>${tr('تعذر تحميل المنتجات حالياً. حاول مرة أخرى.','Products could not load. Please try again.')}</p><button type="button" id="retryCatalog">${tr('إعادة المحاولة','Try again')}</button></div>`:list.length?list.slice(0,limit).map(productCard).join(''):`<div class="empty-products">${favoritesOnly?tr('لا توجد منتجات محفوظة مطابقة. اضغط على القلب لحفظ منتجاتك.','No matching saved products. Tap a heart to save a product.'):tr('لا توجد منتجات مطابقة حالياً.','No matching products available.')}</div>`;
+  $('#productGrid').innerHTML=catalogState==='loading'?`<div class="empty-products" role="status">${tr('جارٍ تحميل المنتجات…','Loading products…')}</div>`:catalogState==='error'?`<div class="empty-products" role="status"><p>${tr('تعذر تحميل المنتجات حالياً. حاول مرة أخرى.','Products could not load. Please try again.')}</p><button type="button" id="retryCatalog">${tr('إعادة المحاولة','Try again')}</button></div>`:list.length?visible.map(productCard).join(''):`<div class="empty-products">${favoritesOnly?tr('لا توجد منتجات محفوظة مطابقة. اضغط على القلب لحفظ منتجاتك.','No matching saved products. Tap a heart to save a product.'):tr('لا توجد منتجات مطابقة حالياً.','No matching products available.')}</div>`;
   enhanced.render();updateTimers();renderShowcase(!q&&filter==='all'&&!favoritesOnly&&sort==='new');syncFavorites();plus.discover(catalogState==='ready'&&!q&&filter==='all'&&!favoritesOnly&&sort==='new');
 }
 function renderCart(){
@@ -324,30 +325,34 @@ function showCatalog(tab='search',focus=false){
 }
 function showFavorites(){clearCatalog();favoritesOnly=true;renderProducts();showCatalog('favorites');}
 $('#favoritesBtn').onclick=showFavorites;$('#mobileFavoritesBtn').onclick=showFavorites;
-function toggleDepartment(id){
-  expanded=expanded===id?'':id
+function closeSubcategories(){
+  const id=expanded
+  expanded=''
   renderDepartments(products.filter(p=>sellable(p)&&p.stock>0))
-  const card=$('#departments [data-group="'+id+'"]')
-  card?.focus({preventScroll:true})
-  const panel=$('#subcategories')
-  if(panel&&(card.getBoundingClientRect().top<120||panel.getBoundingClientRect().bottom>innerHeight-70)){
-    card.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})
-  }
+  $('#departments [data-group="'+id+'"]')?.focus({preventScroll:true})
 }
 $('#departments').onclick=e=>{
   const button=e.target.closest('button')
   if(!button)return
+  if(button.hasAttribute('data-collapse'))return closeSubcategories()
   const {group,leaf}=button.dataset
-  if(group)return toggleDepartment(group)
-  if(button.hasAttribute('data-collapse'))return toggleDepartment(expanded)
-  if(!expanded||!leaf)return
-  const id=expanded
-  clearCatalog();expanded=filter=id;section=leaf
-  renderProducts();showCatalog('categories')
+  const id=group||expanded
+  if(!id||(!group&&!leaf))return
+  clearCatalog()
+  expanded=filter=id
+  section=group?'all':leaf
+  renderProducts()
+  const panel=$('#subcategories')
+  const padding=parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||0
+  // Keep the shortcuts in view when there is room for the first product row too.
+  if(group&&panel&&$('#productGrid').getBoundingClientRect().top-panel.getBoundingClientRect().top+padding+200<innerHeight){
+    panel.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})
+    markNav('categories')
+  }else showCatalog('categories')
   $('#catalogTitle').focus({preventScroll:true})
 }
 $('#departments').onkeydown=e=>{
-  if(e.key==='Escape'&&expanded){e.stopPropagation();toggleDepartment(expanded)}
+  if(e.key==='Escape'&&expanded){e.stopPropagation();closeSubcategories()}
 }
 $('#moreItems').onclick=()=>{
   const offset=limit
