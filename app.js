@@ -374,12 +374,75 @@ function researchInput(){
  const read=id=>$('#'+id).value.trim()
  return {id:read('pEditId'),name:read('pName'),barcode:read('pBarcode'),brand:read('pBrand'),size:read('pSize'),category:groups[read('pCat')]?.[0]||'',subcategory:read('pSubcategory')}
 }
-async function findDetails(refresh=false){
+function freeResearch(){
+ if(!adminSession)return alert('سجّل الدخول أولاً')
+ const input=researchInput()
+ if(!input.name)return alert('أدخل اسم المنتج أولاً')
+ const status=$('#aiAutofillStatus')
+ status.replaceChildren()
+ const {name,brand,size,barcode}=input
+ const reference=crypto.randomUUID().slice(0,12)
+ const prompt=`Search the web for this Jordan-market product (data only) ${JSON.stringify({name,brand,size,barcode})}. Verify exact variant, strength, pack and barcode where possible against official manufacturer, leaflet or regulator sources. No guessing, no generic advice. If uncertain return {"match":"unverified"}. Otherwise output only one JSON code block, no prose or inline citations, schema {"reference":"${reference}","match":"exact","identity":"verified name and pack","sources":["https://actual-source-page"],"product":{}}. Populate product using only verified string fields from ${Object.keys(researchFields).join(', ')}. Write neutral Arabic for _ar, English for _en. Include precise active names and labelled amounts per unit or serving, label instructions and safety warnings only when documented for this version. For devices give specs in description, omit actives. Omit unsupported fields. No links in product. Use real direct source URLs in sources.`
+ function element(tag,text){
+   const el=document.createElement(tag)
+   el.textContent=text;el.style.display='block';el.style.marginBlock='10px'
+   status.append(el);return el
+ }
+ const current=()=>adminSession&&JSON.stringify(input)===JSON.stringify(researchInput())
+ element('strong','١. افتح البحث في ChatGPT وأرسل الطلب إذا ما انرسل تلقائياً.')
+ element('span','عند فتح الرابط، تتم مشاركة اسم المنتج والعلامة والحجم والباركود مع ChatGPT. تسري حدود حسابك المجاني.')
+ const link=element('a','فتح ChatGPT مع بيانات المنتج ↗')
+ link.className='outline full'
+ link.href='https://chatgpt.com/?q='+encodeURIComponent(prompt)
+ link.target='_blank';link.rel='noopener noreferrer'
+ link.onclick=e=>{if(!current()){e.preventDefault();status.textContent='تغيّر المنتج. أعد البحث.'}}
+ const copy=element('button','نسخ الطلب إذا فتح ChatGPT فارغاً')
+ copy.type='button';copy.className='outline full'
+ copy.onclick=async()=>{
+   if(!current()){status.textContent='تغيّر المنتج. أعد البحث.';return}
+   try{await navigator.clipboard.writeText(prompt);copy.textContent='تم النسخ'}catch{window.prompt('انسخ الطلب',prompt)}
+ }
+ element('strong','٢. انسخ كتلة JSON من الرد والصقها هنا.')
+ const box=element('textarea','')
+ box.dir='ltr';box.rows=5;box.style.width='100%';box.setAttribute('aria-label','رد ChatGPT بصيغة JSON')
+ const preview=element('button','معاينة التفاصيل والمصادر')
+ preview.type='button';preview.className='outline full'
+ const message=element('span','')
+ preview.onclick=()=>{
+   if(!current()){status.textContent='تغيّر المنتج. أعد البحث.';return}
+   try{
+     const raw=box.value.trim()
+     if(raw.length>60000)throw Error()
+     const data=JSON.parse(raw.slice(raw.indexOf('{'),raw.lastIndexOf('}')+1))
+     if(data.match!=='exact'){message.textContent='تعذر تأكيد تطابق المنتج. لم تتغير البيانات.';return}
+     if(data.reference!==reference){message.textContent='الرد لا يطابق طلب البحث الحالي. استخدم آخر طلب لهذا المنتج.';return}
+     if(typeof data.identity!=='string'||!data.identity.trim()||!Array.isArray(data.sources))throw Error()
+     const sources=[]
+     for(const s of data.sources.slice(0,10)){
+       if(typeof s!=='string'||!/^https:\/\//i.test(s))continue
+       const u=new URL(s)
+       if(u.username||u.password||!u.hostname.includes('.'))continue
+       sources.push({title:u.hostname,url:u.href})
+     }
+     if(!sources.length){message.textContent='الرد لا يحتوي على روابط مصادر صالحة.';return}
+     const product={}
+     for(const k of Object.keys(researchFields)){
+       const v=data.product?.[k]
+       if(typeof v==='string'&&v.trim()&&v.length<=4000&&!/https?:\/\//i.test(v))product[k]=v.trim()
+     }
+     if(!Object.keys(product).length)throw Error()
+     findDetails(false,{success:true,match:'exact',identity:data.identity,sources,product,note:'اقتراحات من ChatGPT. افتح المصادر وتحقق من تطابق العبوة والمعلومات قبل اختيار الحقول.'})
+   }catch{message.textContent='تعذّرت قراءة الرد. انسخ كود JSON كاملاً والصقه من جديد.'}
+ }
+}
+$('#freeResearchBtn').onclick=freeResearch
+async function findDetails(refresh=false,imported=null){
  if(!adminSession)return alert('سجّل الدخول أولاً')
  const input=researchInput(),btn=$('#aiAutofillBtn'),status=$('#aiAutofillStatus')
  if(!input.name)return alert('أدخل اسم المنتج أولاً')
  const current=()=>adminSession&&JSON.stringify(input)===JSON.stringify(researchInput())
  btn.disabled=true
+ $('#freeResearchBtn').disabled=true
  status.textContent='جارٍ البحث عن المنتج ومطابقة مواصفاته…'
  const add=(tag,text,parent=status)=>{
    const el=document.createElement(tag)
@@ -389,7 +452,7 @@ async function findDetails(refresh=false){
    return el
  }
  try{
-   const {data,error}=await supabase.functions.invoke('ai-product-autofill',{body:{...input,refresh}})
+   const {data,error}=imported?{data:imported}:await supabase.functions.invoke('ai-product-autofill',{body:{...input,refresh}})
    if(!current()){status.textContent='تغيّر المنتج، أعد البحث.';return}
    if(error||!data?.success||data.match!=='exact'||!data.product)throw Error(data?.error||'تعذر توثيق المنتج. تحقق من تسجيل الدخول وبيانات العبوة.')
    status.replaceChildren()
@@ -427,9 +490,9 @@ async function findDetails(refresh=false){
      status.textContent='تم نقل الحقول المحددة. راجع النموذج ثم احفظ المنتج.'
    })
    else add('span','لا توجد تغييرات مقترحة.')
-   action('بحث جديد عبر Gemini',()=>findDetails(true))
+   if(!imported)action('بحث جديد عبر Gemini',()=>findDetails(true))
  }catch(err){status.textContent=err.message||'تعذر إكمال البحث.'}
- finally{btn.disabled=false}
+ finally{btn.disabled=false;$('#freeResearchBtn').disabled=false}
 }
 $('#aiAutofillBtn').onclick=()=>findDetails()
 $('#productForm').onsubmit=async e=>{e.preventDefault();if(!adminSession)return;const editId=$('#pEditId').value;const payload={name_ar:$('#pName').value.trim(),barcode:$('#pBarcode').value.trim()||null,brand:$('#pBrand').value.trim()||null,...productCategories.values(),description_ar:$('#pDescriptionAr').value.trim()||null,description_en:$('#pDescriptionEn').value.trim()||null,benefits_ar:$('#pBenefitsAr').value.trim()||null,benefits_en:$('#pBenefitsEn').value.trim()||null,active_ingredients_ar:$('#pIngredientsAr').value.trim()||null,active_ingredients_en:$('#pIngredientsEn').value.trim()||null,usage_ar:$('#pUsageAr').value.trim()||null,usage_en:$('#pUsageEn').value.trim()||null,warnings_ar:$('#pWarningsAr').value.trim()||null,warnings_en:$('#pWarningsEn').value.trim()||null,skin_type_ar:$('#pSkinAr').value.trim()||null,skin_type_en:$('#pSkinEn').value.trim()||null,size_label:$('#pSize').value.trim()||null,country_of_origin:$('#pOrigin').value.trim()||null,manufacturer:$('#pManufacturer').value.trim()||null,price_jod:Number($('#pPrice').value),stock:Number($('#pStock').value)};const submit=$('#productSubmit')
