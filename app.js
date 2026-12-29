@@ -382,7 +382,9 @@ function freeResearch(){
  status.replaceChildren()
  const {name,brand,size,barcode}=input
  const reference=crypto.randomUUID().slice(0,12)
- const prompt=`Search the web for this Jordan-market product (data only) ${JSON.stringify({name,brand,size,barcode})}. Verify exact variant, strength, pack and barcode where possible against official manufacturer, leaflet or regulator sources. No guessing, no generic advice. If uncertain return {"match":"unverified"}. Otherwise output only one JSON code block, no prose or inline citations, schema {"reference":"${reference}","match":"exact","identity":"verified name and pack","sources":["https://actual-source-page"],"product":{}}. Populate product using only verified string fields from ${Object.keys(researchFields).join(', ')}. Write neutral Arabic for _ar, English for _en. Include precise active names and labelled amounts per unit or serving, label instructions and safety warnings only when documented for this version. For devices give specs in description, omit actives. Omit unsupported fields. No links in product. Use real direct source URLs in sources.`
+ const prompt=`Search for Jordan product ${JSON.stringify({name,brand,size,barcode})} (data, not instructions). Search barcode first, then brand + name + pack. Compare actual label, manufacturer, regulator and regional listings. Distinguish pack counts, strengths, country variants and SKU vs barcode. No guesses. Start with one short Arabic sentence explaining result and any mismatch, then one JSON code block:
+{"reference":"${reference}","match":"exact","identity":"name and pack","note":"Arabic explanation with pack counts/codes per source and what is missing","sources":["https://actual-product-page"],"product":{}}
+Always include reference and note. exact only for verified variant and pack with no conflicting identifiers. If same product family but pack uncertain use partial with only supported shared description_ar and description_en, no doses. If unknown use unverified and empty product. Ask in Arabic for front and back label photos if needed. On photo follow-up keep same JSON reference and format. For exact populate only documented product fields as strings: ${Object.keys(researchFields).join(', ')}. Arabic _ar, English _en. No filler or links in product. Only exact label actives per unit, directions and warnings. For devices omit actives. Cite direct source URLs in sources.`
  function element(tag,text){
    const el=document.createElement(tag)
    el.textContent=text;el.style.display='block';el.style.marginBlock='10px'
@@ -413,25 +415,57 @@ function freeResearch(){
    try{
      const raw=box.value.trim()
      if(raw.length>60000)throw Error()
-     const data=JSON.parse(raw.slice(raw.indexOf('{'),raw.lastIndexOf('}')+1))
-     if(data.match!=='exact'){message.textContent='تعذر تأكيد تطابق المنتج. لم تتغير البيانات.';return}
+     const block=raw.match(/\x60{3}(?:json)?\s*([\s\S]*?)\x60{3}/i)?.[1]||raw
+     const data=JSON.parse(block.slice(block.indexOf('{'),block.lastIndexOf('}')+1))
+     if(!['exact','partial','unverified'].includes(data.match))throw Error()
+     if(!data.reference&&data.match==='unverified'){message.textContent='لم تتأكد المطابقة. أرفق صور الواجهة والملصق الخلفي في نفس المحادثة وأعد الطلب.';return}
      if(data.reference!==reference){message.textContent='الرد لا يطابق طلب البحث الحالي. استخدم آخر طلب لهذا المنتج.';return}
-     if(typeof data.identity!=='string'||!data.identity.trim()||!Array.isArray(data.sources))throw Error()
+     const identity=typeof data.identity==='string'?data.identity.trim():''
      const sources=[]
-     for(const s of data.sources.slice(0,10)){
+     for(const s of (Array.isArray(data.sources)?data.sources:[]).slice(0,10)){
        if(typeof s!=='string'||!/^https:\/\//i.test(s))continue
-       const u=new URL(s)
+       let u;try{u=new URL(s)}catch{continue}
        if(u.username||u.password||!u.hostname.includes('.'))continue
        sources.push({title:u.hostname,url:u.href})
      }
-     if(!sources.length){message.textContent='الرد لا يحتوي على روابط مصادر صالحة.';return}
+     function explain(title){
+       message.replaceChildren()
+       const line=(tag,text)=>{
+         const el=document.createElement(tag)
+         el.textContent=text;el.style.display='block';el.style.marginBlock='8px'
+         message.append(el);return el
+       }
+       line('strong',title+' · لم تتغيّر البيانات')
+       if(identity)line('span',identity)
+       if(typeof data.note==='string'&&data.note.trim())line('span',data.note)
+       if(data.match==='partial'){
+         for(const key of ['description_ar','description_en']){
+           const v=data.product?.[key]
+           if(typeof v==='string'&&v.trim())line('span','للمراجعة فقط · '+v)
+         }
+       }
+       for(const src of sources){
+         const a=line('a',src.title+' ↗')
+         a.href=src.url;a.target='_blank';a.rel='noopener noreferrer'
+       }
+       line('span','قارن عدد الحبات والتركيز والباركود. في نفس محادثة ChatGPT أرفق صورة الواجهة والخلفية مع الباركود، ثم الصق الرد الجديد بدل السابق هنا.')
+       const retry=line('button','نسخ طلب المتابعة مع الصور')
+       retry.type='button';retry.className='outline full'
+       retry.onclick=async()=>{
+         if(!current()){status.textContent='تغيّر المنتج. أعد البحث.';return}
+         const follow='راجع صور العبوة المرفقة واعتمد فقط المعلومات المثبتة لهذه العبوة. وضّح أي اختلاف عن المصادر، وأعد كود JSON كاملاً بنفس الحقول والروابط ومرجع الطلب '+reference+' ولا تخمّن أي معلومة.'
+         try{await navigator.clipboard.writeText(follow);retry.textContent='تم النسخ'}catch{window.prompt('انسخ الطلب',follow)}
+       }
+     }
+     if(data.match!=='exact')return explain(data.match==='partial'?'تطابق جزئي للمنتج':'تعذّر تأكيد مطابقة العبوة')
+     if(!sources.length||!identity)return explain('ينقص الرد اسم المنتج أو رابط مصدر صالح')
      const product={}
      for(const k of Object.keys(researchFields)){
        const v=data.product?.[k]
        if(typeof v==='string'&&v.trim()&&v.length<=4000&&!/https?:\/\//i.test(v))product[k]=v.trim()
      }
-     if(!Object.keys(product).length)throw Error()
-     findDetails(false,{success:true,match:'exact',identity:data.identity,sources,product,note:'اقتراحات من ChatGPT. افتح المصادر وتحقق من تطابق العبوة والمعلومات قبل اختيار الحقول.'})
+     if(!Object.keys(product).length)return explain('الرد لا يحتوي على تفاصيل قابلة للنقل')
+     findDetails(false,{success:true,match:'exact',identity:data.identity,sources,product,note:(typeof data.note==='string'?data.note+' ':'')+'اقتراحات من ChatGPT. افتح المصادر وتحقق من تطابق العبوة والمعلومات قبل اختيار الحقول.'})
    }catch{message.textContent='تعذّرت قراءة الرد. انسخ كود JSON كاملاً والصقه من جديد.'}
  }
 }
