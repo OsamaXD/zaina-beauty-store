@@ -59,6 +59,16 @@ function classify(p){
 }
 const clean=value=>String(value||'').normalize('NFC').trim().replace(/\s+/g,' ')
 // Keep manual inventory names stable across language changes and edits.
+const deviceNames=new Set([
+  ['موازين الحرارة الرقمية','Digital thermometers','digital thermometer'],
+  ['مصححات الأذن','Ear correctors'],
+  ['سدادات الأذن','Earplugs','ear plugs'],
+  ['بطاريات سماعات الأذن الطبية','Hearing aid batteries'],
+  ['إبر وخز الإصبع','Lancets'],
+  ['بطاريات الليثيوم','Lithium batteries','lithium battery'],
+  ['اختبارات الحمل والإباضة','Pregnancy and ovulation tests','pregnancy test device'],
+  ['موازين الحرارة','إبر وخز الاصبع','اختبارات الحمل','Pregnancy tests','Pregnancy test','Thermometers']
+].flat().map(name=>name.toLowerCase().replace(/[إأآ]/g,'ا')))
 const translations = [
   ['صحة الدماغ والأعصاب','Brain and nerves','brain & nerves'],
   ['صحة القلب والأوعية الدموية','Cardiovascular health','cardiovascular'],
@@ -67,15 +77,8 @@ const translations = [
   ['مكملات الحديد','Iron supplements'],
   ['مكملات المفاصل','Joint supplements'],
   ['لصقات الأنف للتنفس','Nasal strips','breathing nose plaster'],
-  ['موازين الحرارة الرقمية','Digital thermometers','digital thermometer'],
-  ['مصححات الأذن','Ear correctors'],
-  ['سدادات الأذن','Earplugs','ear plugs'],
   ['محاليل العدسات اللاصقة','Contact lens solutions','eye lenses water'],
-  ['بطاريات سماعات الأذن الطبية','Hearing aid batteries'],
-  ['إبر وخز الإصبع','Lancets'],
-  ['بطاريات الليثيوم','Lithium batteries','lithium battery'],
   ['لصقات تخفيف الألم','Pain relief patches','pain plaster'],
-  ['اختبارات الحمل والإباضة','Pregnancy and ovulation tests','pregnancy test device']
 ]
 const labels=new Map()
 for(const pair of translations)for(const alias of pair)labels.set(alias.toLowerCase(),pair)
@@ -95,6 +98,9 @@ export function leafName(key,lang='ar'){
 export function placement(p){
   if(Object.hasOwn(groups,p.cat)){
     const name=clean(p.subcategory)
+    if(p.cat==='health'&&deviceNames.has(name.toLowerCase().replace(/[إأآ]/g,'ا'))){
+      return {group:'health',leaf:'medical'}
+    }
     if(p.subcategory_translation){
       const pair=[name,p.subcategory_translation]
       translated.set(manualKey(p.cat,name),/[ء-ي]/.test(name)?pair:pair.reverse())
