@@ -363,15 +363,18 @@ $('#moreItems').onclick=()=>{
 }
 const productCategories=categoryFields($('#pCat'),$('#pSubcategory'),()=>products)
 const productPhoto=photoField($('#productPhoto'),supabase,'pImage')
-function resetProductForm(){ productPhoto.reset(); $('#productForm').reset();productCategories.edit(); $('#pEditId').value=''; $('#pBarcode').value=''; $('#pStock').value=0; $('#productSubmit').textContent='إضافة المنتج'; $('#cancelProductEdit').hidden=true; $('#aiAutofillStatus').textContent='أدخل اسم المنتج، ويمكنك إضافة الباركود والشركة والحجم للحصول على نتائج أدق.'; }
+function resetProductForm(){ productPhoto.reset(); $('#productForm').reset();productCategories.edit(); $('#pEditId').value=''; $('#pBarcode').value=''; $('#pStock').value=0; $('#productSubmit').textContent='إضافة المنتج'; $('#cancelProductEdit').hidden=true; $('#labelNotes').value='';$('#aiAutofillStatus').textContent='أدخل اسم المنتج، ويمكنك إضافة الباركود والشركة والحجم للحصول على نتائج أدق.'; }
 $('#cancelProductEdit').onclick=resetProductForm;
 function barcodeMessage(message,type='info'){const el=$('#barcodeFeedback');if(el){el.textContent=message;el.className='barcode-feedback '+type}}
-function startProductFromBarcode(code){const clean=String(code||'').trim();if(!clean){barcodeMessage('امسح باركوداً أولاً.','error');return}const found=products.find(p=>String(p.barcode||'').trim()===clean);if(found){$('#aiAutofillStatus').replaceChildren();$('#pEditId').value=found.id;$('#pBarcode').value=found.barcode||clean;$('#pName').value=found.name_ar||'';productCategories.edit(found);$('#pBrand').value=found.brand||'';$('#pPrice').value=found.price;productPhoto.reset(found.image);$('#pStock').value=found.stock;$('#productSubmit').textContent='حفظ التعديلات';$('#cancelProductEdit').hidden=false;barcodeMessage(`تم العثور على المنتج: ${found.name_ar}. يمكنك تعديل السعر أو المخزون ثم حفظ التعديلات.`,'success');$('#productForm').scrollIntoView({behavior:'smooth',block:'start'});$('#pPrice').focus();}else{resetProductForm();$('#pBarcode').value=clean;barcodeMessage(`الباركود ${clean} غير مسجل. أدخل اسم المنتج وباقي بياناته لإضافته.`,'new');$('#productForm').scrollIntoView({behavior:'smooth',block:'start'});$('#pName').focus();}}
+function startProductFromBarcode(code){const clean=String(code||'').trim();if(!clean){barcodeMessage('امسح باركوداً أولاً.','error');return}const found=products.find(p=>String(p.barcode||'').trim()===clean);if(found){$('#labelNotes').value='';$('#aiAutofillStatus').replaceChildren();$('#pEditId').value=found.id;$('#pBarcode').value=found.barcode||clean;$('#pName').value=found.name_ar||'';productCategories.edit(found);$('#pBrand').value=found.brand||'';$('#pPrice').value=found.price;productPhoto.reset(found.image);$('#pStock').value=found.stock;$('#productSubmit').textContent='حفظ التعديلات';$('#cancelProductEdit').hidden=false;barcodeMessage(`تم العثور على المنتج: ${found.name_ar}. يمكنك تعديل السعر أو المخزون ثم حفظ التعديلات.`,'success');$('#productForm').scrollIntoView({behavior:'smooth',block:'start'});$('#pPrice').focus();}else{resetProductForm();$('#pBarcode').value=clean;barcodeMessage(`الباركود ${clean} غير مسجل. أدخل اسم المنتج وباقي بياناته لإضافته.`,'new');$('#productForm').scrollIntoView({behavior:'smooth',block:'start'});$('#pName').focus();}}
 $('#barcodeScanner').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();startProductFromBarcode($('#barcodeScanner').value);$('#barcodeScanner').select();}});
 $('#barcodeFindBtn').onclick=()=>{startProductFromBarcode($('#barcodeScanner').value);$('#barcodeScanner').select()};
 $('#adminProductSearch')?.addEventListener('input',()=>renderAdmin());
 $('#adminRefresh')?.addEventListener('click',()=>loadAdminData());
 const researchFields={description_ar:'pDescriptionAr',description_en:'pDescriptionEn',benefits_ar:'pBenefitsAr',benefits_en:'pBenefitsEn',active_ingredients_ar:'pIngredientsAr',active_ingredients_en:'pIngredientsEn',usage_ar:'pUsageAr',usage_en:'pUsageEn',warnings_ar:'pWarningsAr',warnings_en:'pWarningsEn',skin_type_ar:'pSkinAr',skin_type_en:'pSkinEn',size_label:'pSize',country_of_origin:'pOrigin',manufacturer:'pManufacturer'}
+for(const field of ['pName','pBarcode','pSize','pBrand']){
+ $('#'+field).addEventListener('input',()=>{$('#labelNotes').value=''})
+}
 function researchInput(){
  const read=id=>$('#'+id).value.trim()
  return {id:read('pEditId'),name:read('pName'),barcode:read('pBarcode'),brand:read('pBrand'),size:read('pSize'),category:groups[read('pCat')]?.[0]||'',subcategory:read('pSubcategory')}
@@ -406,12 +409,13 @@ $('#groqResearchBtn').onclick=()=>findDetails(false,'Groq')
 async function findDetails(refresh=false,provider='Gemini'){
  const groq=provider==='Groq'
  if(!adminSession)return alert('سجّل الدخول أولاً')
+ const labelText=$('#labelNotes').value.trim()
  const input=researchInput(),btn=$('#aiAutofillBtn'),status=$('#aiAutofillStatus')
  if(!input.name)return alert('أدخل اسم المنتج أولاً')
- const current=()=>adminSession&&JSON.stringify(input)===JSON.stringify(researchInput())
+ const current=()=>adminSession&&(!groq||labelText===$('#labelNotes').value.trim())&&JSON.stringify(input)===JSON.stringify(researchInput())
  btn.disabled=true
  $('#groqResearchBtn').disabled=true
- status.textContent='جارٍ البحث عن المنتج ومطابقة مواصفاته…'
+ status.textContent='جارٍ البحث عبر '+provider+'…'
  const add=(tag,text,parent=status)=>{
    const el=document.createElement(tag)
    el.textContent=text
@@ -421,23 +425,42 @@ async function findDetails(refresh=false,provider='Gemini'){
  }
  try{
    const {data,error}=await supabase.functions.invoke(groq?'groq-product':'ai-product-autofill',{
-     body:groq?{...input,sessionKey:groqKey}:{...input,refresh}
+     body:groq?{...input,sessionKey:groqKey,label:labelText}:{...input,refresh}
    })
    if(!current()){status.textContent='تغيّر المنتج، أعد البحث.';return}
    if(groq&&data?.setup){setupGroq(status,data.error);return}
-   if(error||!data?.success||data.match!=='exact'||!data.product)throw Error(data?.error||'تعذر توثيق المنتج. تحقق من تسجيل الدخول وبيانات العبوة.')
+   if(error)throw error
    status.replaceChildren()
-   add('strong',data.identity)
-   if(data.note)add('span',data.note)
-   const links=(data.sources||[]).filter(s=>/^https:\/\//i.test(s.url))
-   if(!links.length)throw Error('لا يوجد مصدر للمراجعة.')
-   add('strong','راجع المصادر والعبوة قبل اعتماد أي تغيير، خصوصاً الجرعات والتحذيرات.')
-   for(const source of links){
-     const a=add('a',source.title||'فتح المصدر')
-     a.href=source.url;a.target='_blank';a.rel='noopener noreferrer';a.style.textDecoration='underline'
+   const links=(data?.sources||[]).filter(s=>/^https:\/\//i.test(s.url))
+   function showSources(){
+     for(const source of links){
+       const a=add('a',source.title||'فتح المصدر')
+       a.href=source.url;a.target='_blank';a.rel='noopener noreferrer';a.style.textDecoration='underline'
+     }
    }
+   const partial=groq&&data?.match==='partial'
+   if(!data?.success||(!partial&&data.match!=='exact')||!data.product){
+     add('strong',provider+' · '+(data?.error||'لم يتم التحقق من المنتج.'))
+     showSources()
+     if(!groq&&data?.error?.includes('حصة')){
+       add('span','لم يحدد Google موعد عودة الخدمة. مفتاح Groq مستقل عن Gemini.')
+       action('البحث عن نفس المنتج عبر Groq',()=>findDetails(false,'Groq'))
+     }else if(groq){
+       add('span','راجع الباركود والعدد والحجم. إذا نقصت معلومات، أضف نص العبوة أعلاه ثم أعد البحث.')
+       action('إضافة نص العبوة',()=>{$('#labelHelp').open=true;$('#labelNotes').focus()})
+     }
+     return
+   }
+   add('strong',provider+' · '+data.identity)
+   if(partial)add('strong','تطابق جزئي · راجع الوصف المشترك فقط قبل نقله.')
+   if(data.note)add('span',data.note)
+   if(!links.length&&!(groq&&labelText&&data.labelOnly))throw Error('لا يوجد مصدر للمراجعة.')
+   if(data.labelOnly)add('span','المصدر هو نص العبوة الذي أدخلته.')
+   add('strong','راجع المصادر والعبوة قبل اعتماد أي تغيير، خصوصاً الجرعات والتحذيرات.')
+   showSources()
    const changes=[]
    for(const [key,id] of Object.entries(researchFields)){
+     if(partial&&!key.startsWith('description_'))continue
      const next=data.product[key],field=$('#'+id),old=field.value
      if(!next||next===old)continue
      const label=add('label','')
@@ -477,7 +500,7 @@ try{
   const result=editId?await supabase.from('products').update(payload).eq('id',editId):await supabase.from('products').insert({...payload,is_active:true});if(result.error){alert((editId?'تعذر تعديل المنتج: ':'لم تتم إضافة المنتج: ')+result.error.message);return}resetProductForm();await loadAdminData();alert(pendingTranslation?'تم الحفظ. ستتم إعادة محاولة ترجمة القسم تلقائياً.':editId?'تم حفظ تعديلات المنتج بنجاح.':'تمت إضافة المنتج بنجاح.');
 }catch(error){alert(error.message)}finally{submit.disabled=false}
 };
-$('#adminProducts').onclick=async e=>{if(!adminSession)return;const edit=e.target.closest('[data-edit]');if(edit){const p=products.find(x=>x.id===edit.dataset.edit);if(!p)return;$('#aiAutofillStatus').replaceChildren();$('#pEditId').value=p.id;$('#pName').value=p.name_ar||'';$('#pBarcode').value=p.barcode||'';productCategories.edit(p);$('#pBrand').value=p.brand||'';$('#pPrice').value=p.price;productPhoto.reset(p.image);$('#pStock').value=p.stock;$('#pDescriptionAr').value=p.description_ar||'';$('#pDescriptionEn').value=p.description_en||'';$('#pBenefitsAr').value=p.benefits_ar||'';$('#pBenefitsEn').value=p.benefits_en||'';$('#pIngredientsAr').value=p.active_ingredients_ar||'';$('#pIngredientsEn').value=p.active_ingredients_en||'';$('#pUsageAr').value=p.usage_ar||'';$('#pUsageEn').value=p.usage_en||'';$('#pWarningsAr').value=p.warnings_ar||'';$('#pWarningsEn').value=p.warnings_en||'';$('#pSkinAr').value=p.skin_type_ar||'';$('#pSkinEn').value=p.skin_type_en||'';$('#pSize').value=p.size_label||'';$('#pOrigin').value=p.country_of_origin||'';$('#pManufacturer').value=p.manufacturer||'';$('#productSubmit').textContent='حفظ التعديلات';$('#cancelProductEdit').hidden=false;$('#productForm').scrollIntoView({behavior:'smooth',block:'start'});return;}const toggle=e.target.closest('[data-toggle-active]');if(toggle){const p=products.find(x=>x.id===toggle.dataset.toggleActive);if(!p)return;const next=!p.active;if(!confirm(next?'إظهار المنتج في المتجر؟':'إخفاء المنتج من المتجر؟'))return;const {error}=await supabase.from('products').update({is_active:next}).eq('id',p.id);if(error){alert('تعذر تغيير حالة المنتج: '+error.message);return}await loadAdminData();return;}};
+$('#adminProducts').onclick=async e=>{if(!adminSession)return;const edit=e.target.closest('[data-edit]');if(edit){const p=products.find(x=>x.id===edit.dataset.edit);if(!p)return;$('#labelNotes').value='';$('#aiAutofillStatus').replaceChildren();$('#pEditId').value=p.id;$('#pName').value=p.name_ar||'';$('#pBarcode').value=p.barcode||'';productCategories.edit(p);$('#pBrand').value=p.brand||'';$('#pPrice').value=p.price;productPhoto.reset(p.image);$('#pStock').value=p.stock;$('#pDescriptionAr').value=p.description_ar||'';$('#pDescriptionEn').value=p.description_en||'';$('#pBenefitsAr').value=p.benefits_ar||'';$('#pBenefitsEn').value=p.benefits_en||'';$('#pIngredientsAr').value=p.active_ingredients_ar||'';$('#pIngredientsEn').value=p.active_ingredients_en||'';$('#pUsageAr').value=p.usage_ar||'';$('#pUsageEn').value=p.usage_en||'';$('#pWarningsAr').value=p.warnings_ar||'';$('#pWarningsEn').value=p.warnings_en||'';$('#pSkinAr').value=p.skin_type_ar||'';$('#pSkinEn').value=p.skin_type_en||'';$('#pSize').value=p.size_label||'';$('#pOrigin').value=p.country_of_origin||'';$('#pManufacturer').value=p.manufacturer||'';$('#productSubmit').textContent='حفظ التعديلات';$('#cancelProductEdit').hidden=false;$('#productForm').scrollIntoView({behavior:'smooth',block:'start'});return;}const toggle=e.target.closest('[data-toggle-active]');if(toggle){const p=products.find(x=>x.id===toggle.dataset.toggleActive);if(!p)return;const next=!p.active;if(!confirm(next?'إظهار المنتج في المتجر؟':'إخفاء المنتج من المتجر؟'))return;const {error}=await supabase.from('products').update({is_active:next}).eq('id',p.id);if(error){alert('تعذر تغيير حالة المنتج: '+error.message);return}await loadAdminData();return;}};
 $('#adminOrders').onclick=e=>{const b=e.target.closest('[data-order-details]');if(!b)return;const panel=$('#order-details-'+b.dataset.orderDetails);const opening=panel.hidden;panel.hidden=!opening;b.textContent=opening?'إخفاء التفاصيل':'تفاصيل الطلب'};
 $('#adminOrders').onchange=async e=>{const s=e.target.closest('[data-status]');if(!s||!adminSession)return;const order=orders.find(o=>o.id===s.dataset.status);if(!order)return;const nextStatus=s.value;if(nextStatus==='cancelled'){if(!confirm('تأكيد إلغاء الطلب؟ سيتم إرجاع كميات المنتجات إلى المخزون مرة واحدة.')){s.value=order.order_status;return}const {error}=await supabase.rpc('cancel_nura_order',{p_order_id:order.id});if(error){alert('تعذر إلغاء الطلب: '+error.message+'\nتأكد من تشغيل أمر إعداد الإلغاء في Supabase.');s.value=order.order_status;return}}else{const {error}=await supabase.from('orders').update({order_status:nextStatus,updated_at:new Date().toISOString()}).eq('id',order.id);if(error){alert('تعذر تحديث حالة الطلب: '+error.message);s.value=order.order_status;return}}await loadAdminData()};
 $('#settingsForm').onsubmit=async e=>{e.preventDefault();if(!adminSession)return;const numbers=[$('#storeWhatsapp'),$('#storeWhatsappAlt')].map(x=>digits(x.value));if(numbers.some(n=>n&&!/^[1-9]\d{8,14}$/.test(n)))return alert('تحقّق من مفتاح الدولة ورقم واتساب');const fee=$('#deliveryFee').value===''?0:Number($('#deliveryFee').value);const value={delivery_fee_jod:fee,delivery_fee_confirmed:$('#deliveryFee').value!=='',whatsapp:numbers[0],whatsapp_alt:numbers[1]};const {error}=await supabase.from('store_settings').upsert({key:'checkout',value,updated_at:new Date().toISOString()});if(error){alert('تعذر حفظ الإعدادات: '+error.message);return}settings.whatsapp=value.whatsapp;settings.whatsapp_alt=value.whatsapp_alt;messaging.refresh();plus.alerts();settings.deliveryFee=value.delivery_fee_confirmed?fee:null;alert('تم حفظ إعدادات التوصيل وواتساب في قاعدة البيانات.')};
